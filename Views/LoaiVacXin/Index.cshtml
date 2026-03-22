@@ -1,0 +1,92 @@
+@model IEnumerable<DoAnChuyenNganh.Models.LoaiVacXin>
+@{
+    ViewData["Title"] = "Quản lý Loại Vắc Xin";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-info text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-tags me-2"></i>
+                            Quản Lý Loại Vắc Xin
+                        </h3>
+                        <a asp-action="Create" class="btn btn-light">
+                            <i class="bi bi-plus-circle me-1"></i> Thêm Loại Mới
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mã Loại</th>
+                                        <th>Tên Loại Vắc Xin</th>
+                                        <th>Số Lượng Vắc Xin</th>
+                                        <th class="text-center">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@item.MaLoaiVX</span></td>
+                                            <td><strong>@item.TenLoaiVX</strong></td>
+                                            <td>
+                                                <span class="badge bg-info">@item.VacXins.Count vắc xin</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a asp-action="Details" asp-route-id="@item.MaLoaiVX" class="btn btn-sm btn-info" title="Chi tiết">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a asp-action="Edit" asp-route-id="@item.MaLoaiVX" class="btn btn-sm btn-warning" title="Sửa">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <a asp-action="Delete" asp-route-id="@item.MaLoaiVX" class="btn btn-sm btn-danger" title="Xóa">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Chưa có loại vắc xin nào. Nhấn "Thêm Loại Mới" để tạo loại vắc xin đầu tiên.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

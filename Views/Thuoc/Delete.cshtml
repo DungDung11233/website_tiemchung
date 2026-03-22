@@ -1,0 +1,68 @@
+@model DoAnChuyenNganh.Models.Thuoc
+@{
+    ViewData["Title"] = "Xóa thuốc";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-trash"></i> Xóa thuốc</h2>
+        </div>
+    </div>
+
+    @if (ViewBag.IsUsed == true)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Cảnh báo:</strong> Thuốc này đang được sử dụng trong đơn thuốc. Không thể xóa!
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Bạn có chắc chắn muốn xóa thuốc này?</strong>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Mã thuốc:</dt>
+                <dd class="col-sm-9">@Model.MaThuoc</dd>
+
+                <dt class="col-sm-3">Tên thuốc:</dt>
+                <dd class="col-sm-9"><strong>@Model.TenThuoc</strong></dd>
+
+                <dt class="col-sm-3">Đơn vị:</dt>
+                <dd class="col-sm-9">@Model.DonVi</dd>
+
+                <dt class="col-sm-3">Giá:</dt>
+                <dd class="col-sm-9">@(Model.Gia?.ToString("N0") ?? "N/A") đ</dd>
+
+                <dt class="col-sm-3">Số lượng:</dt>
+                <dd class="col-sm-9">@(Model.SoLuong ?? 0)</dd>
+
+                <dt class="col-sm-3">Kho thuốc:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.TenKho</dd>
+
+                <dt class="col-sm-3">Bệnh viện:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.BenhVien?.TenBV</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post" class="mt-4">
+                <input type="hidden" asp-for="MaThuoc" />
+                @if (ViewBag.IsUsed != true)
+                {
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Xác nhận xóa
+                    </button>
+                }
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+

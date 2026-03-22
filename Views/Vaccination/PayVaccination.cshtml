@@ -1,0 +1,135 @@
+@model DoAnChuyenNganh.Models.PhieuTiem
+
+@{
+    ViewData["Title"] = "Thanh toán phiếu tiêm chủng";
+    ViewData["Description"] = "Thanh toán phiếu tiêm chủng - Chọn phương thức thanh toán phù hợp để hoàn tất quy trình tiêm chủng";
+    var phuongThucThanhToans = ViewBag.PhuongThucThanhToans as List<DoAnChuyenNganh.Models.PhuongThucThanhToan> ?? new List<DoAnChuyenNganh.Models.PhuongThucThanhToan>();
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-credit-card me-2"></i>
+                        Thanh toán phiếu tiêm chủng
+                    </h1>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <h5 class="mb-3"><i class="bi bi-info-circle"></i> Thông tin phiếu tiêm</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-123"></i> Số thứ tự tiêm:</strong> 
+                                <span class="badge bg-primary">@Model.SoThuTuTiem</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-person"></i> Bệnh nhân:</strong> 
+                                @Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.HoTen
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-shield-check"></i> Loại vắc xin:</strong> 
+                                @Model.VacXin?.LoaiVacXin?.TenLoaiVX ?? @Model.KhamLamSang?.DangKyLichTiem?.LoaiVacXin?.TenLoaiVX
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-calendar3"></i> Ngày tiêm:</strong> 
+                                @Model.NgayTiem?.ToString("dd/MM/yyyy")
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-clock"></i> Thời gian tiêm dự kiến:</strong> 
+                                @Model.ThoiGianTiemDuKien?.ToString(@"hh\:mm")
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-hospital"></i> Phòng tiêm:</strong> 
+                                @Model.PhongKham?.TenPK
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-syringe"></i> Mũi tiêm:</strong> 
+                                Mũi @Model.MuiTiem
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-droplet"></i> Liều lượng:</strong> 
+                                @Model.LieuLuong
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="PayVaccination" method="post">
+                        <input type="hidden" name="id" value="@Model.MaPhieuTiem" />
+
+                        <div class="mb-4">
+                            <h5 class="mb-3">Tổng tiền thanh toán</h5>
+                            <div class="alert alert-success">
+                                <h3 class="mb-0 text-center">
+                                    <i class="bi bi-currency-exchange"></i>
+                                    <span class="fw-bold">@Model.GiaTien.ToString("N0")</span> VNĐ
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-wallet2"></i> Phương thức thanh toán <span class="text-danger">*</span>
+                            </label>
+                            @foreach (var pttt in phuongThucThanhToans)
+                            {
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="maPTTT" id="pttt_@pttt.MaPTTT" value="@pttt.MaPTTT" required>
+                                    <label class="form-check-label" for="pttt_@pttt.MaPTTT">
+                                        <strong>@pttt.TenPTTT</strong>
+                                    </label>
+                                </div>
+                            }
+                            @if (!phuongThucThanhToans.Any())
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>Chưa có phương thức thanh toán nào trong hệ thống.
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            <a asp-action="Details" asp-route-id="@Model.KhamLamSang?.DangKyLichTiem?.MaLichTiem" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-5" @(phuongThucThanhToans.Any() ? "" : "disabled") id="submitBtn">
+                                <span class="btn-text">Xác nhận thanh toán</span>
+                                <i class="bi bi-check-circle ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+@section Scripts {
+    <script>
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}
+

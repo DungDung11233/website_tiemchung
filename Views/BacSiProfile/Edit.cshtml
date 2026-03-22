@@ -1,0 +1,90 @@
+@model DoAnChuyenNganh.Models.BacSi
+@{
+    ViewData["Title"] = "Chỉnh Sửa Thông Tin Cá Nhân";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Chỉnh Sửa Thông Tin Cá Nhân</h3>
+            </div>
+            <div class="card-body">
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <input type="hidden" asp-for="MaBS" />
+
+                    <h5 class="mb-3">Thông tin cơ bản</h5>
+                    <div class="mb-3">
+                        <label asp-for="TenBS" class="form-label">Tên bác sĩ <span class="text-danger">*</span></label>
+                        <input asp-for="TenBS" class="form-control" maxlength="255" />
+                        <span asp-validation-for="TenBS" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SDT" class="form-label">Số điện thoại</label>
+                            <input asp-for="SDT" class="form-control" maxlength="20" />
+                            <span asp-validation-for="SDT" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" type="email" maxlength="255" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaCK" class="form-label">Chuyên khoa <span class="text-danger">*</span></label>
+                        <select asp-for="MaCK" class="form-select" asp-items="ViewBag.MaCK">
+                            <option value="">-- Chọn chuyên khoa --</option>
+                        </select>
+                        <span asp-validation-for="MaCK" class="text-danger"></span>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h5 class="mb-3">Kinh nghiệm làm việc</h5>
+                    <div class="mb-3">
+                        <label asp-for="KinhNghiemLamViec" class="form-label">Kinh nghiệm làm việc</label>
+                        <textarea asp-for="KinhNghiemLamViec" class="form-control" rows="8" placeholder="Nhập kinh nghiệm làm việc, bằng cấp, chứng chỉ, thành tích..."></textarea>
+                        <span asp-validation-for="KinhNghiemLamViec" class="text-danger"></span>
+                        <small class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Thông tin này sẽ được hiển thị cho bệnh nhân khi họ tìm kiếm bác sĩ. 
+                            Hãy cung cấp thông tin chi tiết về:
+                            <ul class="mt-2 mb-0">
+                                <li>Bằng cấp, chứng chỉ chuyên môn</li>
+                                <li>Số năm kinh nghiệm</li>
+                                <li>Các lĩnh vực chuyên sâu</li>
+                                <li>Thành tích, giải thưởng (nếu có)</li>
+                            </ul>
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

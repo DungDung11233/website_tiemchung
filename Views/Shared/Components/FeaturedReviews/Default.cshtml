@@ -1,0 +1,152 @@
+@model IEnumerable<DoAnChuyenNganh.Models.PhanHoi>
+@{
+    var totalReviews = (int)ViewBag.TotalReviews;
+    var avgRating = (double)ViewBag.AverageRating;
+}
+
+@if (Model.Any())
+{
+    <section class="featured-reviews-section py-5 bg-light">
+        <div class="container">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold text-primary mb-3">
+                    <i class="bi bi-star-fill me-2"></i>
+                    Đánh Giá Từ Bệnh Nhân
+                </h2>
+                <p class="lead text-muted mb-3">
+                    Hơn <strong>@totalReviews</strong> phản hồi từ bệnh nhân đã tin tưởng và sử dụng dịch vụ của chúng tôi
+                </p>
+                <div class="d-inline-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm">
+                    <div class="text-warning display-6">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(avgRating))
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                            else if (i - 0.5 <= avgRating)
+                            {
+                                <i class="bi bi-star-half"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-star"></i>
+                            }
+                        }
+                    </div>
+                    <div class="text-start">
+                        <div class="h3 mb-0 fw-bold text-dark">@avgRating.ToString("0.0")/5.0</div>
+                        <small class="text-muted">Đánh giá trung bình</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Grid -->
+            <div class="row g-4 mb-4">
+                @foreach (var review in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="review-card card h-100 border-0 shadow-sm">
+                            <div class="card-body p-4">
+                                <!-- Rating Stars -->
+                                <div class="mb-3 text-center">
+                                    @if (review.DanhGia.HasValue)
+                                    {
+                                        <div class="rating-stars text-warning" style="font-size: 1.5rem;">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= review.DanhGia.Value)
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Review Content -->
+                                <div class="review-content text-center mb-4">
+                                    <p class="text-muted fst-italic mb-0">
+                                        "@(review.NoiDung.Length > 120 ? review.NoiDung.Substring(0, 120) + "..." : review.NoiDung)"
+                                    </p>
+                                </div>
+
+                                <!-- User Info -->
+                                <div class="reviewer-info text-center border-top pt-3">
+                                    <div class="user-avatar bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                         style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                        @(review.NguoiDung?.HoTen?.Substring(0, 1).ToUpper() ?? "?")
+                                    </div>
+                                    <h6 class="mb-0 fw-bold">@(review.NguoiDung?.HoTen ?? "Người dùng")</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        @review.NgayPH?.ToString("dd/MM/yyyy")
+                                    </small>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center mt-5">
+                <a asp-controller="PhanHoi" asp-action="Index" class="btn btn-outline-primary btn-lg px-5 me-3">
+                    <i class="bi bi-eye me-2"></i>
+                    Xem tất cả đánh giá
+                </a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="PhanHoi" asp-action="Create" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Viết đánh giá
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "PhanHoi")" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Đăng nhập để đánh giá
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<style>
+    .featured-reviews-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .review-card {
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .review-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+    }
+
+    .review-content {
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .user-avatar {
+        font-weight: bold;
+    }
+
+    .rating-stars i {
+        margin: 0 2px;
+    }
+</style>
+

@@ -1,0 +1,103 @@
+@model IEnumerable<DoAnChuyenNganh.Models.Thuoc>
+@{
+    ViewData["Title"] = "Quản lý kho thuốc";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-capsule"></i> Quản lý kho thuốc</h2>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Thêm thuốc mới
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã thuốc</th>
+                            <th>Tên thuốc</th>
+                            <th>Đơn vị</th>
+                            <th>Giá</th>
+                            <th>Số lượng</th>
+                            <th>Kho thuốc</th>
+                            <th>Bệnh viện</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.MaThuoc</td>
+                                <td><strong>@item.TenThuoc</strong></td>
+                                <td>@item.DonVi</td>
+                                <td>@(item.Gia?.ToString("N0") ?? "N/A") đ</td>
+                                <td>
+                                    @if (item.SoLuong.HasValue)
+                                    {
+                                        @if (item.SoLuong.Value <= 10)
+                                        {
+                                            <span class="badge bg-warning">@item.SoLuong.Value</span>
+                                        }
+                                        else if (item.SoLuong.Value == 0)
+                                        {
+                                            <span class="badge bg-danger">Hết hàng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@item.SoLuong.Value</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>@item.KhoThuoc?.TenKho</td>
+                                <td>@item.KhoThuoc?.BenhVien?.TenBV</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.MaThuoc" class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.MaThuoc" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaThuoc" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,115 @@
+@model DoAnChuyenNganh.Models.PhanHoi
+@{
+    ViewData["Title"] = "Sửa Phản Hồi";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h3 class="mb-0">
+                        <i class="bi bi-pencil me-2"></i>
+                        Sửa Phản Hồi
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="Edit" method="post" id="editFeedbackForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <input type="hidden" asp-for="MaPH" />
+                        <input type="hidden" asp-for="MaND" />
+                        <input type="hidden" asp-for="NgayPH" />
+
+                        <!-- Rating Section -->
+                        <div class="mb-4">
+                            <label class="form-label h5">Đánh giá của bạn <span class="text-danger">*</span></label>
+                            <div class="rating-input text-center py-3" id="ratingSection">
+                                <div class="star-rating mb-2">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi bi-star star-icon" data-rating="@i" style="font-size: 3rem; cursor: pointer;"></i>
+                                    }
+                                </div>
+                                <p class="rating-text text-muted mb-0" id="ratingText">Nhấn vào sao để đánh giá</p>
+                            </div>
+                            <input type="hidden" asp-for="DanhGia" id="danhGiaInput" />
+                            <span asp-validation-for="DanhGia" class="text-danger"></span>
+                        </div>
+
+                        <!-- Feedback Content -->
+                        <div class="mb-4">
+                            <label asp-for="NoiDung" class="form-label h5">Nội dung phản hồi <span class="text-danger">*</span></label>
+                            <textarea asp-for="NoiDung" class="form-control" rows="6" required></textarea>
+                            <span asp-validation-for="NoiDung" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-4 border-top">
+                            <a asp-action="MyFeedback" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg px-5">
+                                <i class="bi bi-check-circle me-2"></i> Cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            const stars = $('.star-icon');
+            const ratingInput = $('#danhGiaInput');
+            const ratingText = $('#ratingText');
+            const ratingTexts = ['', 'Rất tệ', 'Tệ', 'Trung bình', 'Tốt', 'Xuất sắc'];
+            
+            // Set initial rating
+            const initialRating = parseInt(ratingInput.val()) || 0;
+            if (initialRating > 0) {
+                updateStars(initialRating, true);
+                ratingText.text(ratingTexts[initialRating]).removeClass('text-muted').addClass('text-primary fw-bold');
+            }
+
+            stars.on('mouseenter', function() {
+                const rating = $(this).data('rating');
+                updateStars(rating, false);
+                ratingText.text(ratingTexts[rating]);
+            });
+
+            stars.on('click', function() {
+                const rating = $(this).data('rating');
+                ratingInput.val(rating);
+                updateStars(rating, true);
+                ratingText.text(ratingTexts[rating]).removeClass('text-muted').addClass('text-primary fw-bold');
+            });
+
+            $('#ratingSection').on('mouseleave', function() {
+                const currentRating = parseInt(ratingInput.val()) || 0;
+                if (currentRating > 0) {
+                    updateStars(currentRating, true);
+                    ratingText.text(ratingTexts[currentRating]).removeClass('text-muted').addClass('text-primary fw-bold');
+                } else {
+                    updateStars(0, false);
+                    ratingText.text('Nhấn vào sao để đánh giá').removeClass('text-primary fw-bold').addClass('text-muted');
+                }
+            });
+
+            function updateStars(rating, isSelected) {
+                stars.each(function() {
+                    const starRating = $(this).data('rating');
+                    if (starRating <= rating) {
+                        $(this).removeClass('bi-star').addClass('bi-star-fill').css('color', '#ffc107');
+                    } else {
+                        $(this).removeClass('bi-star-fill').addClass('bi-star').css('color', '#ddd');
+                    }
+                });
+            }
+        });
+    </script>
+}
+

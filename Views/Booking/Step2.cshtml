@@ -1,0 +1,357 @@
+@model DoAnChuyenNganh.Models.ViewModels.BookingStep2ViewModel
+@{
+    ViewData["Title"] = "Đăng ký khám bệnh - Bước 2";
+    ViewData["Description"] = "Chọn bác sĩ hoặc khám theo ngày để tiếp tục đăng ký khám bệnh";
+}
+
+<main class="fade-in-up">
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <!-- Progress Indicator -->
+                <div class="mb-4">
+                    <div class="progress-indicator">
+                        <div class="step completed">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Chọn bệnh viện</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step active">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Chọn bác sĩ</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Chọn thời gian</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Xác nhận</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-person-badge me-2"></i> 
+                            Đăng ký khám bệnh - Bước 2/4
+                        </h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-building me-2 fs-5"></i>
+                                <strong>Bệnh viện:</strong> 
+                                <span class="ms-2">@Model.BenhVienTen</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-hospital me-2 fs-5"></i>
+                                <strong>Chuyên khoa:</strong> 
+                                <span class="ms-2">@Model.ChuyenKhoaTen</span>
+                            </div>
+                        </div>
+
+                        <p class="text-muted mb-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Chọn bác sĩ hoặc khám theo ngày (hệ thống tự phân công)
+                        </p>
+
+                    <form asp-action="Step2" method="post" id="step2Form">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        <input type="hidden" name="KhamTheoNgay" value="false" id="hiddenKhamTheoNgay">
+
+                        <div class="mb-4">
+                            <h5 class="mb-3">
+                                <i class="bi bi-person-badge me-2 text-primary"></i>
+                                Chọn bác sĩ
+                            </h5>
+                            @if (Model.BacSis != null && Model.BacSis.Any())
+                            {
+                                <div class="row g-3">
+                                    @foreach (var bs in Model.BacSis)
+                                    {
+                                        <div class="col-md-6 col-lg-4">
+                                            <div class="doctor-card @(!Model.KhamTheoNgay && Model.BacSis.First() == bs ? "selected" : "")" 
+                                                 onclick="document.getElementById('bs_@bs.MaBS').checked = true; updateDoctorSelection();">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" 
+                                                           name="SelectedBacSiId" id="bs_@bs.MaBS" 
+                                                           value="@bs.MaBS" 
+                                                           @(!Model.KhamTheoNgay && Model.BacSis.First() == bs ? "checked" : "")
+                                                           onchange="updateDoctorSelection()">
+                                                    <label class="form-check-label w-100" for="bs_@bs.MaBS">
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <div class="doctor-avatar me-3">
+                                                                <i class="bi bi-person-circle fs-1 text-primary"></i>
+                                                            </div>
+                                                            <div class="flex-grow-1">
+                                                                <h6 class="mb-1 fw-bold">@bs.TenBS</h6>
+                                                                @if (!string.IsNullOrEmpty(bs.ChuyenKhoa?.TenCK))
+                                                                {
+                                                                    <small class="text-muted d-block">
+                                                                        <i class="bi bi-hospital"></i> @bs.ChuyenKhoa.TenCK
+                                                                    </small>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        @if (!string.IsNullOrEmpty(bs.Email))
+                                                        {
+                                                            <div class="mb-2">
+                                                                <small class="text-muted">
+                                                                    <i class="bi bi-envelope me-1"></i> 
+                                                                    <span class="text-truncate d-inline-block" style="max-width: 200px;">@bs.Email</span>
+                                                                </small>
+                                                            </div>
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(bs.KinhNghiemLamViec))
+                                                        {
+                                                            <div class="mb-2">
+                                                                <small class="text-muted">
+                                                                    <i class="bi bi-briefcase me-1"></i>
+                                                                    @(bs.KinhNghiemLamViec.Length > 60 ? bs.KinhNghiemLamViec.Substring(0, 60) + "..." : bs.KinhNghiemLamViec)
+                                                                </small>
+                                                            </div>
+                                                        }
+                                                    </label>
+                                                </div>
+                                                <div class="mt-3 pt-2 border-top">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary w-100" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#doctorModal_@bs.MaBS"
+                                                            onclick="event.stopPropagation();">
+                                                        <i class="bi bi-info-circle me-1"></i> Xem chi tiết
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Modal chi tiết bác sĩ -->
+                                        <div class="modal fade" id="doctorModal_@bs.MaBS" tabindex="-1" aria-labelledby="doctorModalLabel_@bs.MaBS" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-primary text-white">
+                                                        <h5 class="modal-title" id="doctorModalLabel_@bs.MaBS">
+                                                            <i class="bi bi-person-badge"></i> Thông tin chi tiết bác sĩ
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-md-12 mb-3">
+                                                                <h4 class="text-primary">@bs.TenBS</h4>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div class="row mb-3">
+                                                            <div class="col-md-4">
+                                                                <strong><i class="bi bi-building"></i> Chuyên khoa:</strong>
+                                                            </div>
+                                                            <div class="col-md-8">
+                                                                @bs.ChuyenKhoa?.TenCK
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        @if (!string.IsNullOrEmpty(bs.Email))
+                                                        {
+                                                            <div class="row mb-3">
+                                                                <div class="col-md-4">
+                                                                    <strong><i class="bi bi-envelope"></i> Email:</strong>
+                                                                </div>
+                                                                <div class="col-md-8">
+                                                                    <a href="mailto:@bs.Email">@bs.Email</a>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        
+                                                        @if (!string.IsNullOrEmpty(bs.SDT))
+                                                        {
+                                                            <div class="row mb-3">
+                                                                <div class="col-md-4">
+                                                                    <strong><i class="bi bi-telephone"></i> Số điện thoại:</strong>
+                                                                </div>
+                                                                <div class="col-md-8">
+                                                                    <a href="tel:@bs.SDT">@bs.SDT</a>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        
+                                                        @if (!string.IsNullOrEmpty(bs.KinhNghiemLamViec))
+                                                        {
+                                                            <div class="row mb-3">
+                                                                <div class="col-md-4">
+                                                                    <strong><i class="bi bi-briefcase"></i> Kinh nghiệm:</strong>
+                                                                </div>
+                                                                <div class="col-md-8">
+                                                                    <p class="mb-0">@bs.KinhNghiemLamViec</p>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                        <button type="button" class="btn btn-primary" onclick="selectDoctor(@bs.MaBS, '@bs.MaBS');">
+                                                            <i class="bi bi-check-circle"></i> Chọn bác sĩ này
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> Chưa có bác sĩ nào trong chuyên khoa này.
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="KhamTheoNgay" name="KhamTheoNgay" 
+                                               value="true" @(Model.KhamTheoNgay ? "checked" : "")>
+                                        <label class="form-check-label" for="KhamTheoNgay">
+                                            <strong>Khám theo ngày</strong> (Hệ thống tự phân công bác sĩ theo lịch trực)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Step1" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn2">
+                                <span class="btn-text">Tiếp theo</span>
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateDoctorSelection() {
+            var radios = document.querySelectorAll('input[name="SelectedBacSiId"]');
+            var doctorCards = document.querySelectorAll('.doctor-card');
+            var khamTheoNgay = document.getElementById('KhamTheoNgay');
+            
+            radios.forEach(function(radio, index) {
+                var card = doctorCards[index];
+                if (card && !card.classList.contains('border-primary')) {
+                    if (radio.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                }
+            });
+        }
+        
+        var khamTheoNgayCheckbox = document.getElementById('KhamTheoNgay');
+        var hiddenKhamTheoNgay = document.getElementById('hiddenKhamTheoNgay');
+        
+        if (khamTheoNgayCheckbox) {
+            khamTheoNgayCheckbox.addEventListener('change', function() {
+                var radios = document.querySelectorAll('input[name="SelectedBacSiId"]');
+                var doctorCards = document.querySelectorAll('.doctor-card');
+                
+                // Update hidden field value
+                if (hiddenKhamTheoNgay) {
+                    hiddenKhamTheoNgay.value = this.checked ? 'true' : 'false';
+                }
+                
+                radios.forEach(function(radio) {
+                    radio.disabled = this.checked;
+                    if (this.checked) {
+                        radio.checked = false;
+                    }
+                }.bind(this));
+                
+                doctorCards.forEach(function(card) {
+                    if (card && !card.classList.contains('border-primary')) {
+                        if (this.checked) {
+                            card.style.opacity = '0.5';
+                            card.style.pointerEvents = 'none';
+                        } else {
+                            card.style.opacity = '1';
+                            card.style.pointerEvents = 'auto';
+                        }
+                    }
+                }.bind(this));
+                
+                updateDoctorSelection();
+            });
+            
+            // Initialize hidden field value
+            if (hiddenKhamTheoNgay) {
+                hiddenKhamTheoNgay.value = khamTheoNgayCheckbox.checked ? 'true' : 'false';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDoctorSelection();
+        });
+        
+        // Function to select doctor from modal
+        function selectDoctor(bacSiId, elementId) {
+            var radio = document.getElementById('bs_' + elementId);
+            if (radio) {
+                radio.checked = true;
+                updateDoctorSelection();
+            }
+            var modal = bootstrap.Modal.getInstance(document.getElementById('doctorModal_' + elementId));
+            if (modal) {
+                modal.hide();
+            }
+        }
+
+        // Loading state và validation cho form submit
+        const step2Form = document.getElementById('step2Form');
+        if (step2Form) {
+            step2Form.addEventListener('submit', function(e) {
+                const khamTheoNgay = document.getElementById('KhamTheoNgay');
+                const selectedDoctor = document.querySelector('input[name="SelectedBacSiId"]:checked');
+                const hiddenKhamTheoNgay = document.getElementById('hiddenKhamTheoNgay');
+                
+                // Ensure hidden field is updated before submit
+                if (hiddenKhamTheoNgay && khamTheoNgay) {
+                    hiddenKhamTheoNgay.value = khamTheoNgay.checked ? 'true' : 'false';
+                }
+                
+                // Validate: either checkbox is checked OR a doctor is selected
+                if (!khamTheoNgay || !khamTheoNgay.checked) {
+                    if (!selectedDoctor) {
+                        e.preventDefault();
+                        alert('Vui lòng chọn bác sĩ hoặc chọn khám theo ngày (hệ thống tự phân công)');
+                        return false;
+                    }
+                }
+                
+                const submitBtn = document.getElementById('submitBtn2');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}
+

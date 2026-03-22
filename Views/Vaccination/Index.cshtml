@@ -1,0 +1,158 @@
+@model IEnumerable<DoAnChuyenNganh.Models.DangKyLichTiem>
+
+@{
+    ViewData["Title"] = ViewBag.IsAdmin == true ? "Quản lý lịch tiêm chủng" : "Lịch tiêm chủng của tôi";
+    ViewData["Description"] = ViewBag.IsAdmin == true 
+        ? "Quản lý và theo dõi tất cả lịch tiêm chủng trong hệ thống - Xem chi tiết, trạng thái và thống kê đầy đủ"
+        : "Xem danh sách lịch tiêm chủng của bạn - Theo dõi trạng thái, chi tiết và kết quả tiêm chủng một cách dễ dàng";
+    var isAdmin = ViewBag.IsAdmin == true;
+}
+
+<main class="fade-in-up">
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-2">
+                <i class="bi bi-shield-fill-check me-2 text-primary"></i>
+                @ViewData["Title"]
+            </h1>
+            <p class="text-muted">@ViewData["Description"]</p>
+        </div>
+        @if (!isAdmin)
+        {
+            <div class="col-auto text-end">
+                <a asp-action="Book" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i> Đặt lịch tiêm mới
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                @if (isAdmin)
+                                {
+                                    <th>Bệnh nhân</th>
+                                }
+                                <th>STT khám</th>
+                                <th>Loại vắc xin</th>
+                                <th>Ngày tiêm</th>
+                                <th>Giờ tiêm</th>
+                                <th>TG khám dự kiến</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    @if (isAdmin)
+                                    {
+                                        <td>@item.HoSoSucKhoe?.HoTen</td>
+                                    }
+                                    <td>
+                                        @if (item.KhamLamSang != null)
+                                        {
+                                            <strong class="text-primary">@item.KhamLamSang.SoThuTuKham</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Chưa có</span>
+                                        }
+                                    </td>
+                                    <td>@item.LoaiVacXin?.TenLoaiVX</td>
+                                    <td>@item.NgayTiem?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.ThoiGianTiem?.ToString(@"hh\:mm")</td>
+                                    <td>
+                                        @if (item.KhamLamSang?.ThoiGianKhamDuKien != null)
+                                        {
+                                            <span class="badge bg-info">@item.KhamLamSang.ThoiGianKhamDuKien?.ToString(@"hh\:mm")</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = item.TrangThai switch
+                                            {
+                                                "Chờ khám" => "bg-warning text-dark",
+                                                "Được tiêm" => "bg-info text-white",
+                                                "Tạm hoãn" => "bg-danger text-white",
+                                                "Đã hủy" => "bg-dark text-white",
+                                                "Đã tiêm" => "bg-success text-white", // Màu xanh lá cho "Đã tiêm"
+                                                _ => "bg-secondary text-white"
+                                            };
+                                            // Bỏ "Đã khám" và "Đã tiêm" khỏi hiển thị
+                                            var displayStatus = item.TrangThai switch
+                                            {
+                                                "Đã khám" => "Được tiêm", // Chuyển thành "Được tiêm" để hiển thị
+                                                "Đã tiêm" => "Đã hoàn thành", // Đổi tên thành "Đã hoàn thành"
+                                                _ => item.TrangThai
+                                            };
+                                        }
+                                        <span class="badge @badgeClass fw-bold">@displayStatus</span>
+                                        @if (item.TrangThai == "Đã tiêm" && item.KhamLamSang?.PhieuTiems?.Any(p => p.KetQuaTiem != null) == true)
+                                        {
+                                            <br /><small class="text-success"><i class="bi bi-check-circle"></i> Đã có kết quả tiêm</small>
+                                        }
+                                    </td>
+                                    <td>@item.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.MaLichTiem" class="btn btn-sm btn-info" title="Chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (!isAdmin && item.TrangThai == "Chờ khám")
+                                        {
+                                            <a asp-action="Cancel" asp-route-id="@item.MaLichTiem" class="btn btn-sm btn-danger" title="Hủy lịch">
+                                                <i class="bi bi-x-circle"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-shield-fill-check text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                <h4 class="mt-3 text-muted">@(isAdmin ? "Chưa có lịch tiêm chủng nào" : "Chưa có lịch tiêm chủng")</h4>
+                <p class="text-muted mb-4">@(isAdmin ? "Hệ thống chưa có lịch tiêm chủng nào." : "Bạn chưa đăng ký lịch tiêm chủng nào.")</p>
+                @if (!isAdmin)
+                {
+                    <a asp-action="Book" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i> Đặt lịch tiêm ngay
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>
+</main>

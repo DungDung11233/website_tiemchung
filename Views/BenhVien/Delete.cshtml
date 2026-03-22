@@ -1,0 +1,46 @@
+@model DoAnChuyenNganh.Models.BenhVien
+@{
+    ViewData["Title"] = "Xóa Bệnh Viện";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">Xóa Bệnh Viện</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa bệnh viện này không? Hành động này không thể hoàn tác.
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Mã bệnh viện:</dt>
+                    <dd class="col-sm-8">@Model.MaBV</dd>
+
+                    <dt class="col-sm-4">Tên bệnh viện:</dt>
+                    <dd class="col-sm-8">@(Model.TenBV ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Địa chỉ:</dt>
+                    <dd class="col-sm-8">@(Model.DiaChi ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Số điện thoại:</dt>
+                    <dd class="col-sm-8">@(Model.SDT ?? "N/A")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="MaBV" />
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,88 @@
+@model DoAnChuyenNganh.Models.BacSi
+@{
+    ViewData["Title"] = "Thông Tin Cá Nhân";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Thông Tin Cá Nhân</h2>
+    <a asp-action="Edit" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> Chỉnh sửa thông tin
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin cơ bản</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Mã bác sĩ:</dt>
+                    <dd class="col-sm-8">@Model.MaBS</dd>
+
+                    <dt class="col-sm-4">Tên bác sĩ:</dt>
+                    <dd class="col-sm-8">@(Model.TenBS ?? "Chưa cập nhật")</dd>
+
+                    <dt class="col-sm-4">Số điện thoại:</dt>
+                    <dd class="col-sm-8">@(Model.SDT ?? "Chưa cập nhật")</dd>
+
+                    <dt class="col-sm-4">Email:</dt>
+                    <dd class="col-sm-8">@(Model.Email ?? "Chưa cập nhật")</dd>
+
+                    <dt class="col-sm-4">Chuyên khoa:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.ChuyenKhoa != null)
+                        {
+                            <span class="badge bg-primary">@Model.ChuyenKhoa.TenCK</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa cập nhật</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Kinh nghiệm làm việc</h5>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.KinhNghiemLamViec))
+                {
+                    <div class="text-justify" style="white-space: pre-wrap;">@Model.KinhNghiemLamViec</div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Bạn chưa cập nhật kinh nghiệm làm việc. 
+                        <a asp-action="Edit">Cập nhật ngay</a> để bệnh nhân có thể tìm hiểu thêm về bạn.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

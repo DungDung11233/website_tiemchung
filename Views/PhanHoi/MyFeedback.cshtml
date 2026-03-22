@@ -1,0 +1,113 @@
+@model IEnumerable<DoAnChuyenNganh.Models.PhanHoi>
+@{
+    ViewData["Title"] = "Phản Hồi Của Tôi";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-person-lines-fill me-2"></i>
+                            Phản Hồi Của Tôi
+                        </h3>
+                        <a asp-action="Create" class="btn btn-light">
+                            <i class="bi bi-plus-circle me-1"></i> Gửi phản hồi mới
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <div class="card mb-3 border-start border-primary border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            @if (item.DanhGia.HasValue)
+                                            {
+                                                <div class="rating-display mb-2">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        if (i <= item.DanhGia.Value)
+                                                        {
+                                                            <i class="bi bi-star-fill text-warning"></i>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="bi bi-star text-muted"></i>
+                                                        }
+                                                    }
+                                                    <span class="badge bg-warning text-dark ms-2">@item.DanhGia sao</span>
+                                                </div>
+                                            }
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>
+                                                @item.NgayPH?.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@item.MaPH" class="btn btn-sm btn-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.MaPH" class="btn btn-sm btn-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="feedback-content">
+                                        <p class="mb-0">@item.NoiDung</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-chat-dots display-1 text-muted mb-3"></i>
+                            <p class="lead text-muted">Bạn chưa có phản hồi nào.</p>
+                            <a asp-action="Create" class="btn btn-primary mt-3">
+                                <i class="bi bi-plus-circle me-1"></i> Gửi phản hồi đầu tiên
+                            </a>
+                        </div>
+                    }
+
+                    <div class="mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Xem tất cả phản hồi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-display {
+        font-size: 1.5rem;
+    }
+</style>
+

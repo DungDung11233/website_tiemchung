@@ -1,0 +1,74 @@
+@model DoAnChuyenNganh.Models.VacXin
+@{
+    ViewData["Title"] = "Chi tiết Vắc Xin";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Chi Tiết Vắc Xin
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <dl class="row">
+                        <dt class="col-sm-4">Mã Vắc Xin:</dt>
+                        <dd class="col-sm-8"><span class="badge bg-secondary fs-6">@Model.MaVX</span></dd>
+
+                        <dt class="col-sm-4">Tên Vắc Xin:</dt>
+                        <dd class="col-sm-8"><h5>@Model.TenVX</h5></dd>
+
+                        <dt class="col-sm-4">Số Lượng:</dt>
+                        <dd class="col-sm-8"><span class="badge bg-success fs-6">@Model.SoLuong</span></dd>
+
+                        <dt class="col-sm-4">Loại Vắc Xin:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-primary">@Model.LoaiVacXin?.TenLoaiVX</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Kho Vắc Xin:</dt>
+                        <dd class="col-sm-8">@Model.KhoVacXin?.TenKhoVX</dd>
+
+                        <dt class="col-sm-4">Bệnh Viện:</dt>
+                        <dd class="col-sm-8">@Model.KhoVacXin?.BenhVien?.TenBV</dd>
+
+                        <dt class="col-sm-4">Địa Chỉ Bệnh Viện:</dt>
+                        <dd class="col-sm-8">@Model.KhoVacXin?.BenhVien?.DiaChi</dd>
+
+                        <dt class="col-sm-4">Thành Phần:</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.ThanhPhan))
+                            {
+                                <div class="alert alert-light">
+                                    @Model.ThanhPhan
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có thông tin</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                        </a>
+                        <div class="btn-group">
+                            <a asp-action="Edit" asp-route-id="@Model.MaVX" class="btn btn-warning">
+                                <i class="bi bi-pencil me-1"></i> Sửa
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.MaVX" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Xóa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

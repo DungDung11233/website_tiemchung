@@ -1,0 +1,331 @@
+@model DoAnChuyenNganh.Models.DangKyLichTiem
+
+@{
+    ViewData["Title"] = "Chi tiết lịch tiêm chủng";
+    ViewData["Description"] = $"Chi tiết đầy đủ về lịch tiêm chủng - Thông tin bệnh nhân, phiếu khám lâm sàng, phiếu tiêm và kết quả tiêm chủng";
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-2">
+                        <i class="bi bi-shield-fill-check me-2 text-primary"></i>
+                        Chi tiết lịch tiêm chủng
+                    </h1>
+                    <p class="text-muted mb-0">@ViewData["Description"]</p>
+                </div>
+                <a asp-action="Index" class="btn btn-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i> Quay lại
+                </a>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- 1. Thông tin đăng ký (Thông tin hồ sơ sức khỏe) -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-medical me-2"></i>
+                        Thông tin đăng ký
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="bi bi-person me-2"></i>Thông tin bệnh nhân</h6>
+                            <p><strong>Họ tên:</strong> @Model.HoSoSucKhoe?.HoTen</p>
+                            <p><strong>Ngày sinh:</strong> @(Model.HoSoSucKhoe?.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</p>
+                            <p><strong>Giới tính:</strong> @(Model.HoSoSucKhoe?.GioiTinh ?? "N/A")</p>
+                            <p><strong>Số CCCD:</strong> @(Model.HoSoSucKhoe?.SoCCCD ?? "N/A")</p>
+                            <p><strong>Số điện thoại:</strong> @(Model.HoSoSucKhoe?.SDT ?? "N/A")</p>
+                            @if (!string.IsNullOrEmpty(Model.HoSoSucKhoe?.DiaChi))
+                            {
+                                <p><strong>Địa chỉ:</strong> @Model.HoSoSucKhoe.DiaChi</p>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.HoSoSucKhoe?.MoiQuanHe))
+                            {
+                                <p><strong>Mối quan hệ:</strong> @Model.HoSoSucKhoe.MoiQuanHe</p>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-info mb-3"><i class="bi bi-calendar-check me-2"></i>Thông tin lịch tiêm</h6>
+                            <p><strong>Loại vắc xin:</strong> @Model.LoaiVacXin?.TenLoaiVX</p>
+                            <p><strong>Ngày tiêm:</strong> @Model.NgayTiem?.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Giờ tiêm:</strong> @Model.ThoiGianTiem?.ToString(@"hh\:mm")</p>
+                            <p><strong>Ngày đăng ký:</strong> @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                            <p><strong>Trạng thái:</strong> 
+                                @{
+                                    var badgeClass = Model.TrangThai switch
+                                    {
+                                        "Chờ khám" => "bg-warning text-dark",
+                                        "Được tiêm" => "bg-info text-white",
+                                        "Tạm hoãn" => "bg-danger text-white",
+                                        "Đã hủy" => "bg-dark text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+                                    var displayStatus = Model.TrangThai switch
+                                    {
+                                        "Đã khám" => "Được tiêm",
+                                        "Đã tiêm" => "Đã hoàn thành",
+                                        _ => Model.TrangThai
+                                    };
+                                }
+                                <span class="badge @badgeClass">@displayStatus</span>
+                            </p>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <hr />
+                        <p class="mb-0"><strong>Ghi chú:</strong> @Model.GhiChu</p>
+                    }
+                </div>
+            </div>
+
+            <!-- 2. Phiếu khám lâm sàng -->
+            @if (Model.KhamLamSang != null)
+            {
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clipboard2-pulse me-2"></i>
+                            Phiếu khám lâm sàng
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Số thứ tự khám:</strong> <span class="badge bg-primary fs-5">@Model.KhamLamSang.SoThuTuKham</span></p>
+                                <p><strong>Thời gian khám dự kiến:</strong> <span class="badge bg-info">@Model.KhamLamSang.ThoiGianKhamDuKien?.ToString(@"hh\:mm")</span></p>
+                                @if (Model.KhamLamSang.NgayKham.HasValue)
+                                {
+                                    <p><strong>Ngày khám thực tế:</strong> @Model.KhamLamSang.NgayKham.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                                }
+                            </div>
+                            <div class="col-md-6">
+                                @if (Model.KhamLamSang.BacSi != null)
+                                {
+                                    <p><strong>Bác sĩ khám:</strong> @Model.KhamLamSang.BacSi.TenBS</p>
+                                    <p><strong>Chuyên khoa:</strong> @Model.KhamLamSang.BacSi.ChuyenKhoa?.TenCK</p>
+                                }
+                                @if (Model.KhamLamSang.PhongKham != null)
+                                {
+                                    <p><strong>Phòng khám:</strong> @Model.KhamLamSang.PhongKham.TenPK</p>
+                                }
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.KhamLamSang.TrieuChung) || Model.KhamLamSang.HuyetAp != null)
+                        {
+                            <hr />
+                            <h6>Kết quả khám:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    @if (!string.IsNullOrEmpty(Model.KhamLamSang.TrieuChung))
+                                    {
+                                        <p><strong>Triệu chứng:</strong> @Model.KhamLamSang.TrieuChung</p>
+                                    }
+                                    @if (Model.KhamLamSang.HuyetAp != null)
+                                    {
+                                        <p><strong>Huyết áp:</strong> @Model.KhamLamSang.HuyetAp</p>
+                                    }
+                                    @if (Model.KhamLamSang.ThanNhiet.HasValue)
+                                    {
+                                        <p><strong>Nhiệt độ:</strong> @Model.KhamLamSang.ThanNhiet°C</p>
+                                    }
+                                </div>
+                                <div class="col-md-6">
+                                    @if (Model.KhamLamSang.ChieuCao.HasValue)
+                                    {
+                                        <p><strong>Chiều cao:</strong> @Model.KhamLamSang.ChieuCao cm</p>
+                                    }
+                                    @if (Model.KhamLamSang.CanNang.HasValue)
+                                    {
+                                        <p><strong>Cân nặng:</strong> @Model.KhamLamSang.CanNang kg</p>
+                                    }
+                                    @if (Model.KhamLamSang.ChiSoMach.HasValue)
+                                    {
+                                        <p><strong>Mạch:</strong> @Model.KhamLamSang.ChiSoMach lần/phút</p>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.KhamLamSang.KetLuanSoBo))
+                        {
+                            <div class="alert @(Model.KhamLamSang.KetLuanSoBo == "Được tiêm" ? "alert-success" : "alert-danger") mt-3">
+                                <strong><i class="bi bi-clipboard-check me-2"></i>Kết luận:</strong> @Model.KhamLamSang.KetLuanSoBo
+                                @if (!string.IsNullOrEmpty(Model.KhamLamSang.LyDoTamHoan))
+                                {
+                                    <br /><strong>Lý do:</strong> @Model.KhamLamSang.LyDoTamHoan
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.KhamLamSang.GhiChu))
+                        {
+                            <p class="text-muted mb-0"><strong>Ghi chú:</strong> @Model.KhamLamSang.GhiChu</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- 3. Phiếu tiêm -->
+                @if (Model.KhamLamSang.PhieuTiems != null && Model.KhamLamSang.PhieuTiems.Any())
+                {
+                    var phieuTiem = Model.KhamLamSang.PhieuTiems.First();
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="bi bi-syringe me-2"></i>
+                                Phiếu tiêm chủng
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Số thứ tự tiêm:</strong> <span class="badge bg-primary fs-5">@phieuTiem.SoThuTuTiem</span></p>
+                                    <p><strong>Ngày tiêm:</strong> <span class="badge bg-info">@phieuTiem.NgayTiem?.ToString("dd/MM/yyyy")</span></p>
+                                    <p><strong>Thời gian tiêm dự kiến:</strong> <span class="badge bg-info">@phieuTiem.ThoiGianTiemDuKien?.ToString(@"hh\:mm")</span></p>
+                                    <p><strong>Mũi tiêm:</strong> Mũi @phieuTiem.MuiTiem</p>
+                                    <p><strong>Liều lượng:</strong> @phieuTiem.LieuLuong</p>
+                                </div>
+                                <div class="col-md-6">
+                                    @if (phieuTiem.VacXin != null)
+                                    {
+                                        <p><strong>Vắc xin:</strong> @phieuTiem.VacXin.LoaiVacXin?.TenLoaiVX</p>
+                                        @if (!string.IsNullOrEmpty(phieuTiem.SoLo))
+                                        {
+                                            <p><strong>Số lô:</strong> @phieuTiem.SoLo</p>
+                                        }
+                                        @if (phieuTiem.HanSuDung.HasValue)
+                                        {
+                                            <p><strong>Hạn sử dụng:</strong> @phieuTiem.HanSuDung.Value.ToString("dd/MM/yyyy")</p>
+                                        }
+                                    }
+                                    @if (phieuTiem.PhongKham != null)
+                                    {
+                                        <p><strong>Phòng tiêm:</strong> @phieuTiem.PhongKham.TenPK</p>
+                                    }
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Giá tiền:</strong> <span class="text-danger fs-5">@phieuTiem.GiaTien.ToString("N0") VNĐ</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Trạng thái thanh toán:</strong> 
+                                        @{
+                                            var ttBadge = phieuTiem.TrangThaiThanhToan switch
+                                            {
+                                                "Chưa thanh toán" => "bg-warning text-dark",
+                                                "Đã thanh toán" => "bg-success text-white",
+                                                "Đã tiêm" => "bg-info text-white",
+                                                _ => "bg-secondary text-white"
+                                            };
+                                        }
+                                        <span class="badge @ttBadge fw-bold">@phieuTiem.TrangThaiThanhToan</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            @if (phieuTiem.TrangThaiThanhToan == "Chưa thanh toán")
+                            {
+                                <div class="alert alert-warning mt-3">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <strong>Vui lòng thanh toán để hoàn tất việc tiêm chủng!</strong>
+                                </div>
+                                <a asp-controller="Vaccination" asp-action="PayVaccination" asp-route-id="@phieuTiem.MaPhieuTiem" class="btn btn-success">
+                                    <i class="bi bi-credit-card"></i> Thanh toán ngay
+                                </a>
+                            }
+
+                            <!-- 4. Kết quả tiêm -->
+                            @if (phieuTiem.KetQuaTiem != null)
+                            {
+                                <hr class="my-4" />
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h5 class="mb-0"><i class="bi bi-check-circle-fill me-2"></i>Kết quả tiêm chủng</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="text-primary mb-3"><i class="bi bi-calendar-check me-2"></i>Thông tin tiêm</h6>
+                                                <p><strong>Ngày tiêm thực tế:</strong> 
+                                                    <span class="badge bg-info text-white">@phieuTiem.KetQuaTiem.NgayTiem.ToString("dd/MM/yyyy HH:mm")</span>
+                                                </p>
+                                                <p><strong>Vị trí tiêm:</strong> @phieuTiem.KetQuaTiem.ViTriTiem</p>
+                                                <p><strong>Mũi thứ:</strong> <span class="badge bg-secondary">Mũi @phieuTiem.KetQuaTiem.MuiThu</span></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="text-info mb-3"><i class="bi bi-person-badge me-2"></i>Thông tin thực hiện</h6>
+                                                @if (phieuTiem.KetQuaTiem.NhanVienYTe != null)
+                                                {
+                                                    <p><strong>Nhân viên thực hiện:</strong> @phieuTiem.KetQuaTiem.NhanVienYTe.TenNV</p>
+                                                }
+                                                @if (phieuTiem.KetQuaTiem.NgayHenTiemTiep.HasValue)
+                                                {
+                                                    <p><strong>Ngày hẹn mũi tiếp:</strong> 
+                                                        <span class="badge bg-warning text-dark">@phieuTiem.KetQuaTiem.NgayHenTiemTiep.Value.ToString("dd/MM/yyyy")</span>
+                                                    </p>
+                                                }
+                                                <p><strong>Trạng thái:</strong> 
+                                                    @{
+                                                        var ketQuaBadge = phieuTiem.KetQuaTiem.TrangThai switch
+                                                        {
+                                                            "Đã tiêm" => "bg-success text-white",
+                                                            "Có phản ứng" => "bg-warning text-dark",
+                                                            _ => "bg-secondary text-white"
+                                                        };
+                                                    }
+                                                    <span class="badge @ketQuaBadge fw-bold fs-6">@phieuTiem.KetQuaTiem.TrangThai</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        @if (!string.IsNullOrEmpty(phieuTiem.KetQuaTiem.PhanUng))
+                                        {
+                                            <div class="alert alert-warning mt-3">
+                                                <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Phản ứng sau tiêm:</strong>
+                                                <p class="mb-0 mt-2">@phieuTiem.KetQuaTiem.PhanUng</p>
+                                            </div>
+                                        }
+                                        
+                                        @if (!string.IsNullOrEmpty(phieuTiem.KetQuaTiem.GhiChu))
+                                        {
+                                            <div class="alert alert-light border mt-3">
+                                                <strong><i class="bi bi-sticky me-2"></i>Ghi chú:</strong>
+                                                <p class="mb-0 mt-2">@phieuTiem.KetQuaTiem.GhiChu</p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+
+            <!-- Actions -->
+            @if (Model.TrangThai == "Chờ khám")
+            {
+                <div class="text-center mt-4">
+                    <a asp-action="Cancel" asp-route-id="@Model.MaLichTiem" class="btn btn-danger btn-lg">
+                        <i class="bi bi-x-circle me-2"></i> Hủy lịch tiêm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+</main>

@@ -1,0 +1,55 @@
+@model DoAnChuyenNganh.Models.NhanVienYTe
+@{
+    ViewData["Title"] = "Cập Nhật Nhân Viên Y Tế";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Cập Nhật Nhân Viên Y Tế</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <input type="hidden" asp-for="MaNV" />
+
+                    <div class="mb-3">
+                        <label asp-for="TenNV" class="form-label">Tên nhân viên <span class="text-danger">*</span></label>
+                        <input asp-for="TenNV" class="form-control" maxlength="255" />
+                        <span asp-validation-for="TenNV" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ChucVu" class="form-label">Chức vụ</label>
+                        <input asp-for="ChucVu" class="form-control" maxlength="100" placeholder="Ví dụ: Y tá, Điều dưỡng, Kỹ thuật viên..." />
+                        <span asp-validation-for="ChucVu" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaBV" class="form-label">Bệnh viện <span class="text-danger">*</span></label>
+                        <select asp-for="MaBV" class="form-select" asp-items="ViewBag.BenhViens">
+                            <option value="">-- Chọn bệnh viện --</option>
+                        </select>
+                        <span asp-validation-for="MaBV" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

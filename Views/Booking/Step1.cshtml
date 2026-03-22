@@ -1,0 +1,117 @@
+@model DoAnChuyenNganh.Models.ViewModels.BookingStep1ViewModel
+@{
+    ViewData["Title"] = "Đăng ký khám bệnh - Bước 1";
+    ViewData["Description"] = "Chọn bệnh viện và chuyên khoa để bắt đầu đăng ký khám bệnh trực tuyến";
+}
+
+<main class="fade-in-up">
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <!-- Progress Indicator -->
+                <div class="mb-4">
+                    <div class="progress-indicator">
+                        <div class="step active">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Chọn bệnh viện</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Chọn bác sĩ</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Chọn thời gian</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Xác nhận</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-calendar-check me-2"></i> 
+                            Đăng ký khám bệnh - Bước 1/4
+                        </h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted mb-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Vui lòng chọn bệnh viện và chuyên khoa bạn muốn khám
+                        </p>
+
+                        <form asp-action="Step1" method="post" id="bookingForm1">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="mb-4">
+                                <label asp-for="SelectedBenhVienId" class="form-label fw-semibold">
+                                    <i class="bi bi-building me-2 text-primary"></i>
+                                    Bệnh viện / Cơ sở khám 
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="SelectedBenhVienId" class="form-select form-select-lg" required>
+                                    <option value="">-- Chọn bệnh viện --</option>
+                                    @foreach (var bv in Model.BenhViens)
+                                    {
+                                        <option value="@bv.MaBV">@bv.TenBV</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="SelectedBenhVienId" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="SelectedChuyenKhoaId" class="form-label fw-semibold">
+                                    <i class="bi bi-hospital me-2 text-primary"></i>
+                                    Chuyên khoa 
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="SelectedChuyenKhoaId" class="form-select form-select-lg" required>
+                                    <option value="">-- Chọn chuyên khoa --</option>
+                                    @foreach (var ck in Model.ChuyenKhoas)
+                                    {
+                                        <option value="@ck.MaCK">@ck.TenCK</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="SelectedChuyenKhoaId" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-lg px-4">
+                                    <i class="bi bi-arrow-left me-2"></i> Quay lại
+                                </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn1">
+                                <span class="btn-text">Tiếp theo</span>
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function handleFormSubmit(event, btnId) {
+            const submitBtn = document.getElementById(btnId);
+            if (submitBtn) {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                const btnText = submitBtn.querySelector('.btn-text');
+                if (btnText) {
+                    btnText.textContent = 'Đang xử lý...';
+                }
+            }
+        }
+    </script>
+}
+

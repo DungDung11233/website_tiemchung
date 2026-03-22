@@ -1,0 +1,311 @@
+@model DoAnChuyenNganh.Models.DangKyLichTiem
+
+@{
+    ViewData["Title"] = "Đặt lịch tiêm chủng";
+    ViewData["Description"] = "Đăng ký lịch tiêm chủng trực tuyến - Chọn loại vắc xin, ngày và giờ tiêm phù hợp. Bảo vệ sức khỏe của bạn và gia đình với hệ thống tiêm chủng an toàn, tiện lợi.";
+    var loaiVacXins = ViewData["LoaiVacXins"] as List<DoAnChuyenNganh.Models.LoaiVacXin> ?? new List<DoAnChuyenNganh.Models.LoaiVacXin>();
+    var hoSoSucKhoes = ViewData["HoSoSucKhoes"] as List<DoAnChuyenNganh.Models.HoSoSucKhoe> ?? new List<DoAnChuyenNganh.Models.HoSoSucKhoe>();
+    var maxDate = DateTime.Now.AddDays(30).ToString("yyyy-MM-dd");
+    var minDate = DateTime.Now.ToString("yyyy-MM-dd");
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-shield-fill-check me-2"></i>
+                        Đặt lịch tiêm chủng
+                    </h1>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Vui lòng điền đầy đủ thông tin để đăng ký lịch tiêm chủng. Sau khi đăng ký, bạn sẽ nhận được phiếu khám lâm sàng với số thứ tự và thời gian khám dự kiến.
+                    </p>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Book" method="post" id="bookingForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <!-- Chọn hồ sơ sức khỏe - Card style -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-3">
+                                <i class="bi bi-person-vcard me-2"></i>Chọn hồ sơ sức khỏe <span class="text-danger">*</span>
+                            </label>
+                            <div class="row g-3" id="hoSoContainer">
+                                @foreach (var hs in hoSoSucKhoes)
+                                {
+                                    <div class="col-md-6 col-lg-4">
+                                        <div class="card h-100 ho-so-card" style="cursor: pointer; border: 2px solid #e0e0e0; transition: all 0.3s;">
+                                            <div class="card-body">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="MaHS" id="hoSo_@hs.MaHS" value="@hs.MaHS" required>
+                                                    <label class="form-check-label w-100" for="hoSo_@hs.MaHS" style="cursor: pointer;">
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <i class="bi bi-person-circle fs-4 text-primary me-2"></i>
+                                                            <strong class="fs-6">@hs.HoTen</strong>
+                                                        </div>
+                                                        <div class="text-muted small">
+                                                            <div><i class="bi bi-calendar3 me-1"></i>@(hs.NgaySinh.HasValue ? hs.NgaySinh.Value.ToString("dd/MM/yyyy") : "N/A")</div>
+                                                            @if (!string.IsNullOrEmpty(hs.MoiQuanHe))
+                                                            {
+                                                                <div><i class="bi bi-tag me-1"></i>@hs.MoiQuanHe</div>
+                                                            }
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <span class="text-danger field-validation-valid" data-valmsg-for="MaHS" data-valmsg-replace="true"></span>
+                        </div>
+
+                        <!-- Chọn loại vắc xin -->
+                        <div class="mb-4">
+                            <label asp-for="MaLoaiVX" class="form-label fw-bold">
+                                <i class="bi bi-shield-fill-check me-2"></i>Loại vắc xin <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="MaLoaiVX" class="form-select form-select-lg" id="loaiVacXinSelect" required>
+                                <option value="">-- Chọn loại vắc xin --</option>
+                                @foreach (var loai in loaiVacXins)
+                                {
+                                    <option value="@loai.MaLoaiVX" data-gia="@loai.Gia">
+                                        @loai.TenLoaiVX @(loai.Gia.HasValue ? $" - {loai.Gia.Value:N0} VNĐ" : "")
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaLoaiVX" class="text-danger"></span>
+                        </div>
+
+                        <!-- Ngày tiêm -->
+                        <div class="mb-4">
+                            <label asp-for="NgayTiem" class="form-label fw-bold">
+                                <i class="bi bi-calendar3 me-2"></i>Ngày tiêm <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="NgayTiem" type="date" class="form-control form-control-lg" 
+                                   min="@minDate" max="@maxDate" required />
+                            <small class="text-muted">Chọn ngày trong vòng 30 ngày tới</small>
+                            <span asp-validation-for="NgayTiem" class="text-danger"></span>
+                        </div>
+
+                        <!-- Chọn khung giờ - Grid buttons -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-3">
+                                <i class="bi bi-clock me-2"></i>Thời gian tiêm <span class="text-danger">*</span>
+                            </label>
+                            <div class="row g-2" id="timeSlotContainer">
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_07:00:00" value="07:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_07:00:00">07:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_07:30:00" value="07:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_07:30:00">07:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_08:00:00" value="08:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_08:00:00">08:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_08:30:00" value="08:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_08:30:00">08:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_09:00:00" value="09:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_09:00:00">09:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_09:30:00" value="09:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_09:30:00">09:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_10:00:00" value="10:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_10:00:00">10:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_10:30:00" value="10:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_10:30:00">10:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_11:00:00" value="11:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_11:00:00">11:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_13:00:00" value="13:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_13:00:00">13:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_13:30:00" value="13:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_13:30:00">13:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_14:00:00" value="14:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_14:00:00">14:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_14:30:00" value="14:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_14:30:00">14:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_15:00:00" value="15:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_15:00:00">15:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_15:30:00" value="15:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_15:30:00">15:30</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_16:00:00" value="16:00:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_16:00:00">16:00</label>
+                                </div>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <input type="radio" name="ThoiGianTiem" id="time_16:30:00" value="16:30:00" class="btn-check" required>
+                                    <label class="btn btn-outline-primary w-100 time-slot-btn" for="time_16:30:00">16:30</label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="ThoiGianTiem" class="text-danger"></span>
+                        </div>
+
+                        <!-- Ghi chú -->
+                        <div class="mb-4">
+                            <label asp-for="GhiChu" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text me-2"></i>Ghi chú
+                            </label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="3" 
+                                      placeholder="Nhập thông tin bổ sung nếu có..."></textarea>
+                        </div>
+
+                        <!-- Giá dự kiến -->
+                        <div class="alert alert-info" id="priceInfo" style="display:none;">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Giá dự kiến:</strong> <span id="priceDisplay" class="fs-5 fw-bold">0</span> VNĐ
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+                                <span class="btn-text">Đăng ký lịch tiêm</span>
+                                <i class="bi bi-check-circle ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                        Lưu ý quan trọng
+                    </h5>
+                    <ul class="mb-0">
+                        <li>Sau khi đăng ký, bạn sẽ nhận được <strong>Phiếu khám lâm sàng</strong> với số thứ tự khám và thời gian khám dự kiến.</li>
+                        <li>Vui lòng đến <strong>đúng giờ</strong> để được bác sĩ khám lâm sàng trước khi tiêm.</li>
+                        <li>Sau khi bác sĩ khám và kết luận <strong>"Được tiêm"</strong>, bạn sẽ nhận phiếu tiêm và cần thanh toán.</li>
+                        <li>Sau khi thanh toán, nhân viên y tế sẽ thực hiện tiêm chủng cho bạn.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <style>
+        .ho-so-card {
+            transition: all 0.3s ease;
+        }
+        .ho-so-card:hover {
+            border-color: #0d6efd !important;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+            transform: translateY(-2px);
+        }
+        .ho-so-card input[type="radio"]:checked + label {
+            color: #0d6efd;
+        }
+        .ho-so-card:has(input[type="radio"]:checked) {
+            border-color: #0d6efd !important;
+            background-color: #f0f7ff;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+        }
+        .time-slot-btn {
+            padding: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .time-slot-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .btn-check:checked + .time-slot-btn {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+            box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+        }
+        #submitBtn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        // Hiển thị giá khi chọn loại vắc xin
+        document.getElementById('loaiVacXinSelect').addEventListener('change', function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var gia = selectedOption.getAttribute('data-gia');
+            
+            if (gia && gia != '') {
+                document.getElementById('priceDisplay').textContent = parseFloat(gia).toLocaleString('vi-VN');
+                document.getElementById('priceInfo').style.display = 'block';
+            } else {
+                document.getElementById('priceInfo').style.display = 'none';
+            }
+        });
+
+        // Highlight card khi chọn hồ sơ
+        document.querySelectorAll('.ho-so-card input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.querySelectorAll('.ho-so-card').forEach(card => {
+                    card.style.borderColor = '#e0e0e0';
+                    card.style.backgroundColor = '';
+                });
+                if (this.checked) {
+                    this.closest('.ho-so-card').style.borderColor = '#0d6efd';
+                    this.closest('.ho-so-card').style.backgroundColor = '#f0f7ff';
+                }
+            });
+        });
+
+        // Loading state cho form submit
+        const bookingForm = document.getElementById('bookingForm');
+        if (bookingForm) {
+            bookingForm.addEventListener('submit', function(e) {
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,86 @@
+@model DoAnChuyenNganh.Models.LoaiVacXin
+@{
+    ViewData["Title"] = "Chi tiết Loại Vắc Xin";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Chi Tiết Loại Vắc Xin
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <dl class="row">
+                        <dt class="col-sm-3">Mã Loại:</dt>
+                        <dd class="col-sm-9"><span class="badge bg-secondary fs-6">@Model.MaLoaiVX</span></dd>
+
+                        <dt class="col-sm-3">Tên Loại:</dt>
+                        <dd class="col-sm-9"><h5>@Model.TenLoaiVX</h5></dd>
+                    </dl>
+
+                    <hr />
+
+                    <h5 class="mb-3">
+                        <i class="bi bi-list-ul me-2"></i>
+                        Danh Sách Vắc Xin (@Model.VacXins.Count)
+                    </h5>
+
+                    @if (Model.VacXins.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã VX</th>
+                                        <th>Tên Vắc Xin</th>
+                                        <th>Số Lượng</th>
+                                        <th>Kho Vắc Xin</th>
+                                        <th>Bệnh Viện</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var vacXin in Model.VacXins)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@vacXin.MaVX</span></td>
+                                            <td><strong>@vacXin.TenVX</strong></td>
+                                            <td><span class="badge bg-success">@vacXin.SoLuong</span></td>
+                                            <td>@vacXin.KhoVacXin?.TenKhoVX</td>
+                                            <td>@vacXin.KhoVacXin?.BenhVien?.TenBV</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Loại vắc xin này chưa có vắc xin nào.
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                        </a>
+                        <div class="btn-group">
+                            <a asp-action="Edit" asp-route-id="@Model.MaLoaiVX" class="btn btn-warning">
+                                <i class="bi bi-pencil me-1"></i> Sửa
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.MaLoaiVX" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Xóa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

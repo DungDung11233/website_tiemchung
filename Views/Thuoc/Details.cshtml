@@ -1,0 +1,75 @@
+@model DoAnChuyenNganh.Models.Thuoc
+@{
+    ViewData["Title"] = "Chi tiết thuốc";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-info-circle"></i> Chi tiết thuốc</h2>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Mã thuốc:</dt>
+                <dd class="col-sm-9">@Model.MaThuoc</dd>
+
+                <dt class="col-sm-3">Tên thuốc:</dt>
+                <dd class="col-sm-9"><strong>@Model.TenThuoc</strong></dd>
+
+                <dt class="col-sm-3">Đơn vị:</dt>
+                <dd class="col-sm-9">@Model.DonVi</dd>
+
+                <dt class="col-sm-3">Giá:</dt>
+                <dd class="col-sm-9">@(Model.Gia?.ToString("N0") ?? "N/A") đ</dd>
+
+                <dt class="col-sm-3">Số lượng:</dt>
+                <dd class="col-sm-9">
+                    @if (Model.SoLuong.HasValue)
+                    {
+                        @if (Model.SoLuong.Value <= 10)
+                        {
+                            <span class="badge bg-warning">@Model.SoLuong.Value</span>
+                        }
+                        else if (Model.SoLuong.Value == 0)
+                        {
+                            <span class="badge bg-danger">Hết hàng</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">@Model.SoLuong.Value</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">N/A</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Kho thuốc:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.TenKho</dd>
+
+                <dt class="col-sm-3">Địa chỉ kho:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.DiaChi</dd>
+
+                <dt class="col-sm-3">Điện thoại:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.DienThoai</dd>
+
+                <dt class="col-sm-3">Bệnh viện:</dt>
+                <dd class="col-sm-9">@Model.KhoThuoc?.BenhVien?.TenBV</dd>
+            </dl>
+
+            <div class="mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.MaThuoc" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Chỉnh sửa
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

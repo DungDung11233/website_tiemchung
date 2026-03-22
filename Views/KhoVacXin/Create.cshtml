@@ -1,0 +1,52 @@
+@model DoAnChuyenNganh.Models.KhoVacXin
+@{
+    ViewData["Title"] = "Thêm Kho Vắc Xin";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Thêm Kho Vắc Xin Mới
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="TenKhoVX" class="form-label">Tên Kho Vắc Xin <span class="text-danger">*</span></label>
+                            <input asp-for="TenKhoVX" class="form-control" placeholder="Nhập tên kho vắc xin" required />
+                            <span asp-validation-for="TenKhoVX" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MaBV" class="form-label">Bệnh Viện <span class="text-danger">*</span></label>
+                            <select asp-for="MaBV" class="form-select" asp-items="ViewBag.BenhViens" required>
+                                <option value="">-- Chọn bệnh viện --</option>
+                            </select>
+                            <span asp-validation-for="MaBV" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Lưu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

@@ -1,0 +1,91 @@
+@model DoAnChuyenNganh.Models.DangKyLichTiem
+
+@{
+    ViewData["Title"] = "Xác nhận đặt lịch tiêm chủng";
+    var hoSo = ViewBag.HoSo as DoAnChuyenNganh.Models.HoSoSucKhoe;
+    var loaiVacXin = ViewBag.LoaiVacXin as DoAnChuyenNganh.Models.LoaiVacXin;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="bi bi-check-circle me-2"></i>Xác nhận thông tin đặt lịch</h3>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Vui lòng kiểm tra kỹ thông tin trước khi xác nhận</strong>
+                    </div>
+
+                    <h5 class="border-bottom pb-2 mb-3">
+                        <i class="bi bi-person me-2"></i>Thông tin bệnh nhân
+                    </h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Họ tên:</strong> @hoSo?.HoTen</p>
+                            <p><strong>Ngày sinh:</strong> @(hoSo?.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</p>
+                            <p><strong>Giới tính:</strong> @(hoSo?.GioiTinh ?? "N/A")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>CCCD:</strong> @hoSo?.SoCCCD</p>
+                            <p><strong>Điện thoại:</strong> @hoSo?.SDT</p>
+                            <p><strong>Mối quan hệ:</strong> @(hoSo?.MoiQuanHe ?? "Bản thân")</p>
+                        </div>
+                    </div>
+
+                    <h5 class="border-bottom pb-2 mb-3">
+                        <i class="bi bi-shield-fill-check me-2"></i>Thông tin tiêm chủng
+                    </h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Loại vắc xin:</strong> @loaiVacXin?.TenLoaiVX</p>
+                            <p><strong>Ngày tiêm:</strong> @Model.NgayTiem?.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Thời gian tiêm:</strong> @Model.ThoiGianTiem</p>
+                        </div>
+                        <div class="col-md-6">
+                            @if (loaiVacXin?.Gia.HasValue == true)
+                            {
+                                <p><strong>Giá dự kiến:</strong> <span class="text-primary fw-bold">@loaiVacXin.Gia.Value.ToString("N0") VNĐ</span></p>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.GhiChu))
+                            {
+                                <p><strong>Ghi chú:</strong> @Model.GhiChu</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle me-2"></i>Lưu ý quan trọng</h6>
+                        <ul class="mb-0">
+                            <li>Sau khi xác nhận, bạn sẽ nhận được <strong>Phiếu khám lâm sàng</strong> với số thứ tự khám.</li>
+                            <li>Vui lòng đến đúng giờ để được bác sĩ khám lâm sàng trước khi tiêm.</li>
+                            <li>Sau khi bác sĩ khám và kết luận <strong>"Được tiêm"</strong>, bạn sẽ nhận phiếu tiêm và cần thanh toán.</li>
+                        </ul>
+                    </div>
+
+                    <form asp-action="ConfirmBooking" method="post">
+                        <input type="hidden" name="confirmed" value="true" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Book" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại chỉnh sửa
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Xác nhận đặt lịch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

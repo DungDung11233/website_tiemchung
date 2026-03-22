@@ -1,0 +1,74 @@
+@model DoAnChuyenNganh.Models.DangKyLichTiem
+
+@{
+    ViewData["Title"] = "Hủy lịch tiêm chủng";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Xác nhận hủy lịch tiêm chủng</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Cảnh báo:</strong> Bạn có chắc chắn muốn hủy lịch tiêm chủng này không?
+                        Sau khi hủy, bạn sẽ không thể khôi phục lại.
+                    </div>
+
+                    <h5>Thông tin lịch tiêm:</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%">Loại vắc xin:</th>
+                            <td>@Model.LoaiVacXin?.TenLoaiVX</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày tiêm:</th>
+                            <td>@Model.NgayTiem?.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <th>Giờ tiêm:</th>
+                            <td>@Model.ThoiGianTiem?.ToString(@"hh\:mm")</td>
+                        </tr>
+                        @if (Model.KhamLamSang != null)
+                        {
+                            <tr>
+                                <th>Số thứ tự khám:</th>
+                                <td><span class="badge bg-primary">@Model.KhamLamSang.SoThuTuKham</span></td>
+                            </tr>
+                            @if (Model.KhamLamSang.ThoiGianKhamDuKien.HasValue)
+                            {
+                                <tr>
+                                    <th>Thời gian khám dự kiến:</th>
+                                    <td><span class="badge bg-info">@Model.KhamLamSang.ThoiGianKhamDuKien.Value.ToString(@"hh\:mm")</span></td>
+                                </tr>
+                            }
+                        }
+                        <tr>
+                            <th>Trạng thái:</th>
+                            <td><span class="badge bg-warning">@Model.TrangThai</span></td>
+                        </tr>
+                        <tr>
+                            <th>Ngày đăng ký:</th>
+                            <td>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    </table>
+
+                    <form asp-action="Cancel" method="post" class="mt-4">
+                        <input type="hidden" asp-for="MaLichTiem" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@Model.MaLichTiem" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Xác nhận hủy lịch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

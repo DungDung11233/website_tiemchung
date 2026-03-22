@@ -1,0 +1,146 @@
+@model IEnumerable<DoAnChuyenNganh.Models.PhieuTiem>
+
+@{
+    ViewData["Title"] = "Danh sách tiêm chủng";
+    ViewData["Description"] = "Danh sách phiếu tiêm chủng - Xem và thực hiện tiêm chủng cho bệnh nhân đã thanh toán";
+}
+
+<main class="fade-in-up">
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2 mb-2">
+                <i class="bi bi-syringe me-2 text-primary"></i>
+                Danh sách tiêm chủng
+            </h1>
+            <p class="text-muted">@ViewData["Description"]</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill me-2 fs-4"></i>
+                <div>
+                    <strong>Thành công!</strong>
+                    <p class="mb-0">@TempData["Success"]</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+                <div>
+                    <strong>Lỗi!</strong>
+                    <p class="mb-0">@TempData["Error"]</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs trạng thái -->
+    <ul class="nav nav-tabs mb-3">
+        @foreach (var status in ViewBag.Statuses)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(ViewBag.Status == status ? "active" : "")" 
+                   asp-action="Index" asp-route-status="@status">
+                    @status
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>STT tiêm</th>
+                                <th>TG tiêm DK</th>
+                                <th>Bệnh nhân</th>
+                                <th>Loại vắc xin</th>
+                                <th>Mũi</th>
+                                <th>Liều lượng</th>
+                                <th>Số lượng</th>
+                                <th>Phòng tiêm</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong class="text-primary fs-5">@item.SoThuTuTiem</strong></td>
+                                    <td>
+                                        @if (item.ThoiGianTiemDuKien.HasValue)
+                                        {
+                                            <span class="badge bg-info">@item.ThoiGianTiemDuKien.Value.ToString(@"hh\:mm")</span>
+                                        }
+                                    </td>
+                                    <td>@item.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.HoTen</td>
+                                    <td>@item.VacXin?.LoaiVacXin?.TenLoaiVX</td>
+                                    <td><span class="badge bg-secondary">Mũi @item.MuiTiem</span></td>
+                                    <td>@item.LieuLuong</td>
+                                    <td>
+                                        <span class="badge bg-success">1</span>
+                                    </td>
+                                    <td>@item.PhongKham?.TenPK</td>
+                                    <td>
+                                        @{
+                                            var badgeClass = item.TrangThaiThanhToan switch
+                                            {
+                                                "Đã thanh toán" => "bg-success text-white",
+                                                "Đã tiêm" => "bg-info text-white",
+                                                _ => "bg-warning text-dark"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass fw-bold">@item.TrangThaiThanhToan</span>
+                                    </td>
+                                    <td>
+                                        @if (item.TrangThaiThanhToan == "Đã thanh toán" && item.KetQuaTiem == null)
+                                        {
+                                            <a asp-action="Administer" asp-route-id="@item.MaPhieuTiem" 
+                                               class="btn btn-sm btn-primary" title="Tiêm chủng">
+                                                <i class="bi bi-syringe"></i> Tiêm
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Details" asp-route-id="@item.MaPhieuTiem" 
+                                               class="btn btn-sm btn-info" title="Xem chi tiết">
+                                                <i class="bi bi-eye"></i> Xem
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-syringe text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                <h4 class="mt-3 text-muted">Không có phiếu tiêm @ViewBag.Status.ToLower()</h4>
+            </div>
+        </div>
+    }
+</div>
+</main>
+

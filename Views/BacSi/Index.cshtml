@@ -1,0 +1,83 @@
+@model IEnumerable<DoAnChuyenNganh.Models.BacSi>
+@{
+    ViewData["Title"] = "Quản Lý Bác Sĩ";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Quản Lý Bác Sĩ</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Thêm bác sĩ mới
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã BS</th>
+                            <th>Tên bác sĩ</th>
+                            <th>Số điện thoại</th>
+                            <th>Email</th>
+                            <th>Chuyên khoa</th>
+                            <th>Kinh nghiệm</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.MaBS</td>
+                                <td>@(item.TenBS ?? "N/A")</td>
+                                <td>@(item.SDT ?? "N/A")</td>
+                                <td>@(item.Email ?? "N/A")</td>
+                                <td>@(item.ChuyenKhoa?.TenCK ?? "N/A")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.KinhNghiemLamViec))
+                                    {
+                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" title="@item.KinhNghiemLamViec">
+                                            @(item.KinhNghiemLamViec.Length > 50 ? item.KinhNghiemLamViec.Substring(0, 50) + "..." : item.KinhNghiemLamViec)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa cập nhật</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.MaBS" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil"></i> Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MaBS" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có bác sĩ nào. <a asp-action="Create">Thêm bác sĩ mới</a>
+    </div>
+}
+

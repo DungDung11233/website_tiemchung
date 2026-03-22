@@ -1,0 +1,74 @@
+@model DoAnChuyenNganh.Models.VacXin
+@{
+    ViewData["Title"] = "Sửa Vắc Xin";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="bi bi-pencil me-2"></i>
+                        Sửa Vắc Xin
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <input type="hidden" asp-for="MaVX" />
+
+                        <div class="mb-3">
+                            <label asp-for="TenVX" class="form-label">Tên Vắc Xin <span class="text-danger">*</span></label>
+                            <input asp-for="TenVX" class="form-control" required />
+                            <span asp-validation-for="TenVX" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SoLuong" class="form-label">Số Lượng <span class="text-danger">*</span></label>
+                            <input asp-for="SoLuong" type="number" min="0" class="form-control" required />
+                            <span asp-validation-for="SoLuong" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MaLoaiVX" class="form-label">Loại Vắc Xin <span class="text-danger">*</span></label>
+                            <select asp-for="MaLoaiVX" class="form-select" asp-items="ViewBag.LoaiVacXins" required>
+                                <option value="">-- Chọn loại vắc xin --</option>
+                            </select>
+                            <span asp-validation-for="MaLoaiVX" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MaKhoVX" class="form-label">Kho Vắc Xin <span class="text-danger">*</span></label>
+                            <select asp-for="MaKhoVX" class="form-select" asp-items="ViewBag.KhoVacXins" required>
+                                <option value="">-- Chọn kho vắc xin --</option>
+                            </select>
+                            <span asp-validation-for="MaKhoVX" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ThanhPhan" class="form-label">Thành Phần</label>
+                            <textarea asp-for="ThanhPhan" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="ThanhPhan" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle me-1"></i> Cập Nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

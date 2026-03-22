@@ -1,0 +1,197 @@
+@model DoAnChuyenNganh.Models.PhieuTiem
+
+@{
+    ViewData["Title"] = "Thực hiện tiêm chủng";
+    ViewData["Description"] = "Thực hiện tiêm chủng cho bệnh nhân - Nhập thông tin vị trí tiêm, phản ứng và kết quả tiêm chủng";
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-syringe me-2 text-primary"></i>
+                    Thực hiện tiêm chủng
+                </h1>
+                <p class="text-muted">@ViewData["Description"]</p>
+            </div>
+
+            <!-- Thông tin bệnh nhân -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        Thông tin bệnh nhân
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Họ tên:</strong> @Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.HoTen</p>
+                            <p><strong>Ngày sinh:</strong> @(Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</p>
+                            <p><strong>Giới tính:</strong> @Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.GioiTinh</p>
+                            <p><strong>Loại vắc xin:</strong> @Model.KhamLamSang?.DangKyLichTiem?.LoaiVacXin?.TenLoaiVX</p>
+                            <p><strong>Bác sĩ khám:</strong> @Model.KhamLamSang?.BacSi?.TenBS</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Số thứ tự tiêm:</strong> <span class="badge bg-primary fs-5">@Model.SoThuTuTiem</span></p>
+                            <p><strong>TG tiêm dự kiến:</strong> <span class="badge bg-info">@Model.ThoiGianTiemDuKien?.ToString(@"hh\:mm")</span></p>
+                            <p><strong>Phòng tiêm:</strong> @Model.PhongKham?.TenPK</p>
+                            @if (!string.IsNullOrEmpty(Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.SoCCCD))
+                            {
+                                <p><strong>CCCD:</strong> @Model.KhamLamSang.DangKyLichTiem.HoSoSucKhoe.SoCCCD</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin phiếu tiêm -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-medical me-2"></i>
+                        Thông tin phiếu tiêm
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Mũi tiêm:</strong> <span class="badge bg-secondary">Mũi @Model.MuiTiem</span></p>
+                            <p><strong>Liều lượng:</strong> @Model.LieuLuong</p>
+                            <p><strong>Vắc xin:</strong> @Model.VacXin?.LoaiVacXin?.TenLoaiVX</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Số lượng trong kho:</strong> <span class="badge bg-success fs-6">@(ViewBag.TongSoLuongVacXin ?? 0)</span></p>
+                            @if (!string.IsNullOrEmpty(Model.SoLo))
+                            {
+                                <p><strong>Số lô:</strong> @Model.SoLo</p>
+                            }
+                            @if (Model.HanSuDung.HasValue)
+                            {
+                                <p><strong>Hạn sử dụng:</strong> @Model.HanSuDung.Value.ToString("dd/MM/yyyy")</p>
+                            }
+                            <p><strong>Giá tiền:</strong> <span class="text-danger">@Model.GiaTien.ToString("N0") VNĐ</span></p>
+                        </div>
+                    </div>
+                    <div class="alert alert-success mt-2">
+                        <i class="bi bi-check-circle me-2"></i>Đã thanh toán
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kết quả khám lâm sàng -->
+            @if (Model.KhamLamSang != null)
+            {
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">
+                            <i class="bi bi-clipboard-pulse me-2"></i>
+                            Kết quả khám lâm sàng
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p><strong>Huyết áp:</strong> @Model.KhamLamSang.HuyetAp</p>
+                                <p><strong>Nhiệt độ:</strong> @Model.KhamLamSang.ThanNhiet°C</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Chiều cao:</strong> @Model.KhamLamSang.ChieuCao cm</p>
+                                <p><strong>Cân nặng:</strong> @Model.KhamLamSang.CanNang kg</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p><strong>Kết luận:</strong> <span class="badge bg-success">@Model.KhamLamSang.KetLuanSoBo</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Form tiêm -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-syringe me-2"></i>
+                        Thực hiện tiêm chủng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Administer" method="post">
+                        <input type="hidden" value="@Model.MaPhieuTiem" name="id" />
+
+                        <div class="mb-3">
+                            <label for="ViTriTiem" class="form-label">Vị trí tiêm <span class="text-danger">*</span></label>
+                            <select name="ViTriTiem" class="form-select" required>
+                                <option value="">-- Chọn vị trí tiêm --</option>
+                                <option value="Cánh tay trái">Cánh tay trái</option>
+                                <option value="Cánh tay phải">Cánh tay phải</option>
+                                <option value="Đùi trái">Đùi trái</option>
+                                <option value="Đùi phải">Đùi phải</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="PhanUng" class="form-label">Phản ứng sau tiêm (nếu có)</label>
+                            <textarea name="PhanUng" class="form-control" rows="2" 
+                                      placeholder="Ghi lại phản ứng sau tiêm nếu có..."></textarea>
+                            <small class="text-muted">Để trống nếu không có phản ứng</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="NgayHenTiemTiep" class="form-label">Ngày hẹn tiêm mũi tiếp (nếu có)</label>
+                            <input type="date" name="NgayHenTiemTiep" class="form-control" 
+                                   min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" />
+                            <small class="text-muted">Chỉ điền nếu cần tiêm mũi tiếp theo</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="GhiChu" class="form-label">Ghi chú</label>
+                            <textarea name="GhiChu" class="form-control" rows="2" 
+                                      placeholder="Ghi chú bổ sung..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Lưu ý:</strong> Sau khi xác nhận tiêm, hệ thống sẽ tự động giảm số lượng vắc xin trong kho.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-5" id="submitBtn">
+                                <span class="btn-text">Xác nhận đã tiêm</span>
+                                <i class="bi bi-syringe ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Loading state cho form submit
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}
+

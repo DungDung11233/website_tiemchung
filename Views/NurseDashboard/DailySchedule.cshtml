@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Lịch Làm Việc Theo Ngày";
+    var phieuTiems = ViewBag.PhieuTiems as List<DoAnChuyenNganh.Models.PhieuTiem> ?? new List<DoAnChuyenNganh.Models.PhieuTiem>();
+    var phieuKhamBenhs = ViewBag.PhieuKhamBenhs as List<DoAnChuyenNganh.Models.PhieuKhamBenh> ?? new List<DoAnChuyenNganh.Models.PhieuKhamBenh>();
+    var selectedDate = ViewBag.SelectedDate as DateTime? ?? DateTime.Today;
+    var isAdmin = ViewBag.IsAdmin as bool? ?? false;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-calendar3"></i> Lịch làm việc theo ngày</h2>
+            <form method="get" class="d-inline-flex gap-2">
+                <input type="date" name="date" value="@selectedDate.ToString("yyyy-MM-dd")" class="form-control" />
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Xem
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-shield-fill-check"></i> Lịch tiêm chủng - @selectedDate.ToString("dd/MM/yyyy")</h4>
+                </div>
+                <div class="card-body">
+                    @if (phieuTiems.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Bệnh nhân</th>
+                                        <th>Loại vắc xin</th>
+                                        <th>Giờ tiêm</th>
+                                        <th>Phòng</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in phieuTiems)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@item.SoThuTuTiem</span></td>
+                                            <td>@item.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.HoTen</td>
+                                            <td>@item.KhamLamSang?.DangKyLichTiem?.LoaiVacXin?.TenLoaiVX</td>
+                                            <td>@item.ThoiGianTiemDuKien?.ToString(@"hh\:mm")</td>
+                                            <td>@item.PhongKham?.TenPK</td>
+                                            <td>
+                                                @if (item.KetQuaTiem != null)
+                                                {
+                                                    <span class="badge bg-success">Đã tiêm</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning">Chờ tiêm</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.KetQuaTiem == null)
+                                                {
+                                                    <a asp-controller="VaccinationNurse" asp-action="Administer" asp-route-id="@item.MaPhieuTiem" 
+                                                       class="btn btn-sm btn-primary" title="Thực hiện tiêm">
+                                                        <i class="bi bi-syringe"></i> Tiêm
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-controller="VaccinationNurse" asp-action="Details" asp-route-id="@item.MaPhieuTiem" 
+                                                       class="btn btn-sm btn-info" title="Xem chi tiết">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle"></i> Không có lịch tiêm chủng nào trong ngày này.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-heart-pulse"></i> Lịch khám bệnh - @selectedDate.ToString("dd/MM/yyyy")</h4>
+                </div>
+                <div class="card-body">
+                    @if (phieuKhamBenhs.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Bệnh nhân</th>
+                                        <th>Chuyên khoa</th>
+                                        <th>Giờ khám</th>
+                                        <th>Phòng</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in phieuKhamBenhs)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@item.SoThuTuKham</span></td>
+                                            <td>@item.DangKyLichKhamBenh?.HoSoSucKhoe?.HoTen</td>
+                                            <td>@item.DangKyLichKhamBenh?.ChuyenKhoa?.TenCK</td>
+                                            <td>@item.DangKyLichKhamBenh?.GioKham?.ToString(@"hh\:mm")</td>
+                                            <td>@item.PhongKhamEntity?.TenPK</td>
+                                            <td>
+                                                @switch (item.TrangThai)
+                                                {
+                                                    case "Đã hoàn thành":
+                                                        <span class="badge bg-success">Đã hoàn thành</span>
+                                                        break;
+                                                    case "Đang khám":
+                                                        <span class="badge bg-info">Đang khám</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-warning">@item.TrangThai</span>
+                                                        break;
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle"></i> Không có lịch khám bệnh nào trong ngày này.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+

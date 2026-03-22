@@ -1,0 +1,93 @@
+@model DoAnChuyenNganh.Models.PhanHoi
+@{
+    ViewData["Title"] = "Trả lời phản hồi";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-reply-fill me-2"></i>
+                        Trả lời phản hồi
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Phản hồi gốc -->
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="bi bi-person-circle me-2"></i>
+                                    @(Model.NguoiDung?.HoTen ?? "Người dùng")
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    @Model.NgayPH?.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </div>
+                            @if (Model.DanhGia.HasValue)
+                            {
+                                <div>
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Model.DanhGia.Value)
+                                        {
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-muted"></i>
+                                        }
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <p class="mb-0 mt-2">@Model.NoiDung</p>
+                    </div>
+
+                    <!-- Form trả lời -->
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Reply" method="post">
+                        <input type="hidden" name="id" value="@Model.MaPH" />
+                        <div class="mb-3">
+                            <label for="traLoi" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text me-2"></i>
+                                Nội dung trả lời <span class="text-danger">*</span>
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="traLoi" 
+                                name="traLoi" 
+                                rows="5" 
+                                required
+                                placeholder="Nhập nội dung trả lời phản hồi...">@Model.TraLoi</textarea>
+                            <small class="form-text text-muted">Trả lời sẽ được hiển thị công khai dưới phản hồi của người dùng.</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>
+                                Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>
+                                Gửi trả lời
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

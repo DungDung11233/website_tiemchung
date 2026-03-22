@@ -1,0 +1,51 @@
+<!-- Chatbot Widget -->
+<div id="chatbotWidget" class="chatbot-widget">
+    <!-- Chatbot Window -->
+    <div id="chatbotWindow" class="chatbot-window">
+        <!-- Header -->
+        <div class="chatbot-header">
+            <div class="chatbot-header-left">
+                <i class="bi bi-robot"></i>
+                <span>Gemini Chatbot</span>
+            </div>
+            <div class="chatbot-header-right">
+                <button type="button" class="chatbot-btn-icon" id="clearChatBtn" title="Xóa lịch sử">
+                    <i class="bi bi-trash"></i>
+                </button>
+                <button type="button" class="chatbot-btn-icon" id="closeChatbotBtn" title="Đóng">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chatbot-message chatbot-message-bot">
+                <div class="message-content">
+                    Xin chào! Tôi là Gemini AI. Tôi có thể giúp gì cho bạn?
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chatbot-input-area">
+            <input type="text" 
+                   id="chatbotInput" 
+                   class="chatbot-input" 
+                   placeholder="Nhập tin nhắn..." 
+                   autocomplete="off">
+            <button type="button" id="chatbotVoiceBtn" class="chatbot-voice-btn" title="Nói chuyện">
+                <i class="bi bi-mic"></i>
+            </button>
+            <button type="button" id="chatbotSendBtn" class="chatbot-send-btn">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <button type="button" id="chatbotToggleBtn" class="chatbot-toggle-btn" title="Mở chatbot">
+        <i class="bi bi-chat-dots"></i>
+    </button>
+</div>
+

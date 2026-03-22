@@ -1,0 +1,74 @@
+@* Partial View cho Form CRUD - Tái sử dụng *@
+@* Form phải được đặt trong một div có class "crud-form-content" sau khi gọi partial này *@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Form";
+    var submitText = ViewData["SubmitText"]?.ToString() ?? "Lưu";
+    var cancelAction = ViewData["CancelAction"]?.ToString() ?? "Index";
+    var cancelController = ViewData["CancelController"]?.ToString();
+    var formId = ViewData["FormId"]?.ToString() ?? "crudForm";
+    var cardClass = ViewData["CardClass"]?.ToString() ?? "";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="crud-card @cardClass">
+                <div class="crud-card-header">
+                    <h3>
+                        <i class="bi @(ViewData["Icon"]?.ToString() ?? "bi-file-earmark") icon"></i>
+                        @title
+                    </h3>
+                </div>
+                <div class="crud-card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>@TempData["SuccessMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>@TempData["ErrorMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert" style="display: none;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>Vui lòng kiểm tra các lỗi sau:</strong>
+                    </div>
+
+                    @* Nội dung form sẽ được render ở đây *@
+                    <div class="crud-form-content">
+                        @* Form sẽ được inject vào đây *@
+                    </div>
+                </div>
+                <div class="crud-card-footer">
+                    @if (!string.IsNullOrEmpty(cancelController))
+                    {
+                        <a asp-action="@cancelAction" asp-controller="@cancelController" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            Quay lại
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="@cancelAction" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            Quay lại
+                        </a>
+                    }
+                    <button type="submit" form="@formId" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i>
+                        @submitText
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

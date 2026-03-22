@@ -1,0 +1,877 @@
+﻿@model DoAnChuyenNganh.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Trang Chủ";
+    ViewData["Description"] = "Hệ thống đăng ký khám bệnh trực tuyến - Chăm sóc sức khỏe toàn diện, tin cậy và chuyên nghiệp. Đặt lịch khám bệnh nhanh chóng, tiện lợi và an toàn.";
+}
+
+<!-- Hero Section -->
+<section class="hero-section mb-5" role="banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold mb-4 animate-fade-in-up">Hệ Thống Y Tế</h1>
+                <p class="lead mb-4 animate-fade-in-up" style="animation-delay: 0.1s;">Chăm sóc sức khỏe toàn diện, tin cậy và chuyên nghiệp</p>
+                <p class="mb-4 animate-fade-in-up" style="animation-delay: 0.2s;">Với đội ngũ bác sĩ giàu kinh nghiệm và hệ thống công nghệ hiện đại, chúng tôi cam kết mang đến dịch vụ y tế chất lượng cao cho bạn và gia đình.</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="mt-4 animate-fade-in-up" style="animation-delay: 0.3s;">
+                        <a asp-controller="Booking" asp-action="Step1" class="btn btn-light btn-lg pulse-animation">
+                            <i class="bi bi-calendar-check"></i> Đăng ký khám bệnh
+                        </a>
+                        @if (User.IsInRole("Bác Sĩ"))
+                        {
+                            <a asp-controller="DoctorDashboard" asp-action="Index" class="btn btn-outline-light btn-lg ms-2">
+                                <i class="bi bi-speedometer2"></i> Dashboard Bác Sĩ
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-4 animate-fade-in-up" style="animation-delay: 0.3s;">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg pulse-animation">
+                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để đặt lịch
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg ms-2">
+                            <i class="bi bi-person-plus"></i> Đăng ký tài khoản
+                        </a>
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 text-center animate-fade-in-up" style="animation-delay: 0.4s;">
+                <div class="hero-icon-wrapper">
+                    <i class="bi bi-hospital hero-icon"></i>
+                    <div class="floating-elements">
+                        <i class="bi bi-heart-pulse floating-icon icon-1"></i>
+                        <i class="bi bi-shield-check floating-icon icon-2"></i>
+                        <i class="bi bi-activity floating-icon icon-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="statistics-section mb-5" role="region" aria-label="Thống kê hệ thống">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card animate-counter">
+                    <div class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-number" data-count="10000">0</div>
+                    <div class="stat-label">Bệnh nhân</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card animate-counter">
+                    <div class="stat-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div class="stat-number" data-count="500">0</div>
+                    <div class="stat-label">Bác sĩ</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card animate-counter">
+                    <div class="stat-icon">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <div class="stat-number" data-count="50">0</div>
+                    <div class="stat-label">Chuyên khoa</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stat-card animate-counter">
+                    <div class="stat-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div class="stat-number" data-count="25000">0</div>
+                    <div class="stat-label">Lượt khám</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section mb-5" role="region" aria-label="Tính năng nổi bật">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Tại sao chọn chúng tôi?</h2>
+            <p class="section-subtitle">Những ưu điểm vượt trội của hệ thống y tế</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h3 class="feature-title">Đặt lịch nhanh chóng</h3>
+                    <p class="feature-description">Đặt lịch khám bệnh trực tuyến chỉ trong vài phút, không cần chờ đợi hay xếp hàng.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h3 class="feature-title">Bảo mật thông tin</h3>
+                    <p class="feature-description">Thông tin cá nhân và hồ sơ sức khỏe được bảo mật tuyệt đối với công nghệ mã hóa tiên tiến.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <h3 class="feature-title">Bác sĩ chuyên khoa</h3>
+                    <p class="feature-description">Đội ngũ bác sĩ giàu kinh nghiệm, được đào tạo chuyên sâu tại các bệnh viện hàng đầu.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-file-medical"></i>
+                    </div>
+                    <h3 class="feature-title">Hồ sơ điện tử</h3>
+                    <p class="feature-description">Quản lý hồ sơ sức khỏe điện tử, dễ dàng tra cứu và chia sẻ với bác sĩ.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+                    <h3 class="feature-title">Hỗ trợ 24/7</h3>
+                    <p class="feature-description">Đội ngũ tư vấn sẵn sàng hỗ trợ bạn mọi lúc, mọi nơi qua nhiều kênh liên lạc.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-credit-card"></i>
+                    </div>
+                    <h3 class="feature-title">Thanh toán linh hoạt</h3>
+                    <p class="feature-description">Nhiều phương thức thanh toán: tiền mặt, thẻ, ví điện tử, chuyển khoản.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Tìm kiếm bác sĩ -->
+    <section class="doctor-search-section mb-5" role="search" aria-label="Tìm kiếm bác sĩ">
+        <div class="card mb-5 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0"><i class="bi bi-search"></i> Tìm kiếm bác sĩ</h2>
+            </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-3">
+                <div class="col-md-4">
+                    <label for="chuyenKhoaId" class="form-label">Chuyên khoa</label>
+                    <select name="chuyenKhoaId" id="chuyenKhoaId" class="form-select">
+                        <option value="">-- Tất cả chuyên khoa --</option>
+                        @foreach (var ck in Model.ChuyenKhoas)
+                        {
+                            <option value="@ck.MaCK" selected="@(Model.SelectedChuyenKhoaId == ck.MaCK)">
+                                @ck.TenCK
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="searchKeyword" class="form-label">Tìm kiếm (tên bác sĩ, kinh nghiệm...)</label>
+                    <input type="text" name="searchKeyword" id="searchKeyword" class="form-control" 
+                           value="@Model.SearchKeyword" placeholder="Nhập tên bác sĩ hoặc từ khóa...">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
+
+            @if (Model.BacSis != null && Model.BacSis.Any())
+            {
+                <hr class="my-4">
+                <h5 class="mb-3">Kết quả tìm kiếm (@Model.BacSis.Count bác sĩ)</h5>
+                <div class="row">
+                    @foreach (var bacSi in Model.BacSis)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-person-badge text-primary"></i> 
+                                        @(bacSi.TenBS ?? "Chưa cập nhật")
+                                    </h5>
+                                    <p class="card-text">
+                                        <strong>Chuyên khoa:</strong> 
+                                        <span class="badge bg-info">@(bacSi.ChuyenKhoa?.TenCK ?? "N/A")</span>
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(bacSi.Email))
+                                    {
+                                        <p class="card-text">
+                                            <i class="bi bi-envelope"></i> @bacSi.Email
+                                        </p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(bacSi.SDT))
+                                    {
+                                        <p class="card-text">
+                                            <i class="bi bi-telephone"></i> @bacSi.SDT
+                                        </p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(bacSi.KinhNghiemLamViec))
+                                    {
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                <strong>Kinh nghiệm:</strong><br>
+                                                @(bacSi.KinhNghiemLamViec.Length > 150 
+                                                    ? bacSi.KinhNghiemLamViec.Substring(0, 150) + "..." 
+                                                    : bacSi.KinhNghiemLamViec)
+                                            </small>
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (Model.SelectedChuyenKhoaId.HasValue || !string.IsNullOrEmpty(Model.SearchKeyword))
+            {
+                <hr class="my-4">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Không tìm thấy bác sĩ nào phù hợp với tiêu chí tìm kiếm.
+                </div>
+            }
+        </div>
+    </div>
+    </section>
+
+    <!-- Thông tin về vắc xin -->
+    <section class="vaccine-section mb-5" role="region" aria-label="Thông tin vắc xin">
+        <div class="card mb-5 shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h2 class="mb-0"><i class="bi bi-shield-check"></i> Thông tin vắc xin</h2>
+            </div>
+        <div class="card-body">
+            @if (Model.LoaiVacXins != null && Model.LoaiVacXins.Any())
+            {
+                <div class="row">
+                    @foreach (var loaiVX in Model.LoaiVacXins)
+                    {
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-shield-fill text-success"></i> 
+                                        @(loaiVX.TenLoaiVX ?? "Chưa có tên")
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    @{
+                                        var vacXins = Model.VacXins.Where(v => v.MaLoaiVX == loaiVX.MaLoaiVX).ToList();
+                                    }
+                                    @if (vacXins.Any())
+                                    {
+                                        <ul class="list-group list-group-flush">
+                                            @foreach (var vx in vacXins)
+                                            {
+                                                <li class="list-group-item">
+                                                    <strong>@(vx.TenVX ?? "Chưa có tên")</strong>
+                                                    @if (!string.IsNullOrEmpty(vx.ThanhPhan))
+                                                    {
+                                                        <br><small class="text-muted">Thành phần: @vx.ThanhPhan</small>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted mb-0">Chưa có vắc xin nào trong loại này.</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Chưa có thông tin vắc xin.
+                </div>
+            }
+        </div>
+    </div>
+    </section>
+
+    <!-- Thông tin về bệnh phổ biến -->
+    <section class="diseases-section mb-5" role="region" aria-label="Thông tin về bệnh phổ biến">
+        <div class="card mb-5 shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h2 class="mb-0"><i class="bi bi-heart-pulse"></i> Thông tin về bệnh phổ biến</h2>
+            </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-thermometer text-danger"></i> Cảm cúm
+                            </h5>
+                            <p class="card-text">
+                                Cảm cúm là bệnh nhiễm trùng đường hô hấp do virus cúm gây ra. 
+                                Triệu chứng thường gặp: sốt, đau đầu, đau cơ, ho, nghẹt mũi.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Tiêm vắc xin cúm hàng năm, rửa tay thường xuyên, 
+                                    tránh tiếp xúc với người bệnh.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-heart text-danger"></i> Bệnh tim mạch
+                            </h5>
+                            <p class="card-text">
+                                Bệnh tim mạch bao gồm các bệnh liên quan đến tim và mạch máu. 
+                                Các yếu tố nguy cơ: hút thuốc, béo phì, tiểu đường, huyết áp cao.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Chế độ ăn lành mạnh, tập thể dục đều đặn, 
+                                    kiểm tra sức khỏe định kỳ.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-lungs text-danger"></i> Bệnh hô hấp
+                            </h5>
+                            <p class="card-text">
+                                Các bệnh về đường hô hấp như viêm phổi, hen suyễn, COPD. 
+                                Triệu chứng: khó thở, ho, đau ngực, thở khò khè.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Tránh khói thuốc, ô nhiễm không khí, 
+                                    tiêm vắc xin phòng bệnh hô hấp.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-droplet text-danger"></i> Tiểu đường
+                            </h5>
+                            <p class="card-text">
+                                Bệnh tiểu đường là tình trạng lượng đường trong máu cao. 
+                                Có 2 loại: type 1 và type 2. Triệu chứng: khát nước, đi tiểu nhiều, mệt mỏi.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Duy trì cân nặng hợp lý, chế độ ăn lành mạnh, 
+                                    tập thể dục thường xuyên.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-bone text-danger"></i> Loãng xương
+                            </h5>
+                            <p class="card-text">
+                                Loãng xương là tình trạng xương trở nên yếu và dễ gãy. 
+                                Thường gặp ở người cao tuổi, đặc biệt là phụ nữ sau mãn kinh.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Bổ sung canxi và vitamin D, 
+                                    tập thể dục thường xuyên, tránh hút thuốc và uống rượu.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="bi bi-activity text-danger"></i> Tăng huyết áp
+                            </h5>
+                            <p class="card-text">
+                                Tăng huyết áp là tình trạng áp lực máu trong động mạch cao. 
+                                Có thể dẫn đến đột quỵ, bệnh tim, suy thận nếu không điều trị.
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <strong>Phòng ngừa:</strong> Giảm muối trong chế độ ăn, 
+                                    tập thể dục, duy trì cân nặng hợp lý, hạn chế rượu bia.
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- Health Tips Section -->
+    <section class="health-tips-section mb-5" role="region" aria-label="Mẹo chăm sóc sức khỏe">
+        <div class="card mb-5 shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h2 class="mb-0"><i class="bi bi-lightbulb"></i> Mẹo chăm sóc sức khỏe</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="bi bi-cup-hot"></i>
+                            </div>
+                            <h4>Uống đủ nước</h4>
+                            <p>Uống ít nhất 2 lít nước mỗi ngày để duy trì sức khỏe tốt và hỗ trợ quá trình trao đổi chất.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="bi bi-bicycle"></i>
+                            </div>
+                            <h4>Tập thể dục thường xuyên</h4>
+                            <p>Dành ít nhất 30 phút mỗi ngày cho các hoạt động thể chất để tăng cường sức khỏe tim mạch.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="bi bi-moon-stars"></i>
+                            </div>
+                            <h4>Ngủ đủ giấc</h4>
+                            <p>Ngủ 7-8 giờ mỗi đêm giúp cơ thể phục hồi và tăng cường hệ miễn dịch.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="bi bi-apple"></i>
+                            </div>
+                            <h4>Ăn uống lành mạnh</h4>
+                            <p>Bổ sung đầy đủ rau xanh, trái cây và hạn chế thực phẩm chế biến sẵn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@await Component.InvokeAsync("FeaturedReviews")
+
+<style>
+    /* Hero Section Enhanced */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        color: white;
+        padding: 5rem 0;
+        border-radius: 0 0 2rem 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 0.8; }
+    }
+
+    .hero-icon-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .hero-icon {
+        font-size: 10rem;
+        color: rgba(255, 255, 255, 0.9);
+        filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .floating-elements {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    .floating-icon {
+        position: absolute;
+        font-size: 2.5rem;
+        color: rgba(255, 255, 255, 0.7);
+        animation: floatAround 6s ease-in-out infinite;
+    }
+
+    .floating-icon.icon-1 {
+        top: 20%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .floating-icon.icon-2 {
+        top: 60%;
+        right: 15%;
+        animation-delay: 2s;
+    }
+
+    .floating-icon.icon-3 {
+        bottom: 20%;
+        left: 20%;
+        animation-delay: 4s;
+    }
+
+    @@keyframes floatAround {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(20px, -20px) rotate(90deg); }
+        50% { transform: translate(-10px, -30px) rotate(180deg); }
+        75% { transform: translate(-20px, 10px) rotate(270deg); }
+    }
+
+    /* Animations */
+    .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .pulse-animation {
+        animation: pulseButton 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulseButton {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+        }
+        50% {
+            box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+        }
+    }
+
+    /* Statistics Section */
+    .statistics-section {
+        margin: 3rem 0;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-radius: 1rem;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.1), transparent);
+        transition: left 0.5s;
+    }
+
+    .stat-card:hover::before {
+        left: 100%;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 30px rgba(37, 99, 235, 0.2);
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        color: var(--gray-600);
+        font-weight: 500;
+    }
+
+    /* Features Section */
+    .features-section {
+        margin: 4rem 0;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-purple) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .section-subtitle {
+        font-size: 1.2rem;
+        color: var(--gray-600);
+        margin-bottom: 3rem;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-purple));
+        transition: width 0.3s ease;
+    }
+
+    .feature-card:hover::after {
+        width: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 40px rgba(37, 99, 235, 0.15);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-purple) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+        box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 6px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+    }
+
+    .feature-description {
+        color: var(--gray-600);
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* Health Tips Section */
+    .tip-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-radius: 1rem;
+        border-left: 4px solid var(--accent-cyan);
+        transition: all 0.3s ease;
+    }
+
+    .tip-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 4px 20px rgba(6, 182, 212, 0.2);
+    }
+
+    .tip-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+    }
+
+    .tip-card h4 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .tip-card p {
+        color: var(--gray-600);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* Enhanced Card Styles */
+    .card {
+        transition: all 0.3s ease;
+        border: none;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 3rem 0;
+        }
+
+        .hero-icon {
+            font-size: 6rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+
+        .feature-card {
+            margin-bottom: 1.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Counter Animation
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stat-number');
+        const speed = 200;
+
+        const animateCounter = (counter) => {
+            const target = parseInt(counter.getAttribute('data-count'));
+            const count = parseInt(counter.innerText);
+            const increment = target / speed;
+
+            if (count < target) {
+                counter.innerText = Math.ceil(count + increment);
+                setTimeout(() => animateCounter(counter), 1);
+            } else {
+                counter.innerText = target.toLocaleString('vi-VN');
+            }
+        };
+
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    if (!counter.classList.contains('counted')) {
+                        counter.classList.add('counted');
+                        animateCounter(counter);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => {
+            observer.observe(counter);
+        });
+    });
+</script>

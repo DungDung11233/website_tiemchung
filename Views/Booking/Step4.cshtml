@@ -1,0 +1,259 @@
+@model DoAnChuyenNganh.Models.ViewModels.BookingStep4ViewModel
+@{
+    ViewData["Title"] = "Đăng ký khám bệnh - Bước 4";
+    ViewData["Description"] = "Chọn hồ sơ sức khỏe và xác nhận thông tin đăng ký khám bệnh";
+}
+
+<main class="fade-in-up">
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <!-- Progress Indicator -->
+                <div class="mb-4">
+                    <div class="progress-indicator">
+                        <div class="step completed">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Chọn bệnh viện</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step completed">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Chọn bác sĩ</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step completed">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Chọn thời gian</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step active">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Xác nhận</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-file-medical me-2"></i> 
+                            Đăng ký khám bệnh - Bước 4/4
+                        </h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info mb-4">
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-building me-2"></i>
+                                        <strong>Bệnh viện:</strong> 
+                                        <span class="ms-2">@Model.BenhVienTen</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-hospital me-2"></i>
+                                        <strong>Chuyên khoa:</strong> 
+                                        <span class="ms-2">@Model.ChuyenKhoaTen</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-person-badge me-2"></i>
+                                        <strong>Bác sĩ:</strong> 
+                                        <span class="ms-2">@(Model.BacSiTen ?? "Hệ thống tự phân công")</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-calendar3 me-2"></i>
+                                        <strong>Ngày khám:</strong> 
+                                        <span class="ms-2">@Model.SelectedDate.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-clock me-2"></i>
+                                        <strong>Ca khám:</strong> 
+                                        <span class="ms-2">@Model.SelectedCaKham - @Model.SelectedGioKham.ToString(@"hh\:mm")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-muted mb-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Chọn hồ sơ sức khỏe để đăng ký khám
+                        </p>
+
+                    <form asp-action="Step4" method="post" id="bookingForm4">
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="SelectedHoSoId" class="form-label fw-bold">Hồ sơ sức khỏe <span class="text-danger">*</span></label>
+                            @if (Model.HoSoSucKhoes != null && Model.HoSoSucKhoes.Any())
+                            {
+                                <div class="row g-3">
+                                    @foreach (var hs in Model.HoSoSucKhoes)
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="card h-100 health-record-card" 
+                                                 onclick="document.getElementById('hs_@hs.MaHS').checked = true; updateHealthRecordSelection();"
+                                                 style="cursor: pointer; border: 2px solid var(--gray-200); transition: all var(--transition-base);">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input health-record-radio" type="radio" 
+                                                               name="SelectedHoSoId" id="hs_@hs.MaHS" 
+                                                               value="@hs.MaHS" required
+                                                               onchange="updateHealthRecordSelection()"
+                                                               style="width: 20px; height: 20px; margin-top: 0.25rem;">
+                                                        <label class="form-check-label w-100" for="hs_@hs.MaHS" style="cursor: pointer;">
+                                                            <div class="d-flex align-items-center mb-3">
+                                                                <div class="health-record-avatar me-3">
+                                                                    <i class="bi bi-person-circle fs-1 text-primary"></i>
+                                                                </div>
+                                                                <div class="flex-grow-1">
+                                                                    <strong class="fs-5 d-block">@hs.HoTen</strong>
+                                                                </div>
+                                                            </div>
+                                                            <div class="ms-4">
+                                                                @if (hs.NgaySinh.HasValue)
+                                                                {
+                                                                    <div class="mb-1">
+                                                                        <i class="bi bi-calendar3 text-muted"></i>
+                                                                        <span class="text-muted">Ngày sinh: </span>
+                                                                        <strong>@hs.NgaySinh.Value.ToString("dd/MM/yyyy")</strong>
+                                                                    </div>
+                                                                }
+                                                                @if (!string.IsNullOrEmpty(hs.GioiTinh))
+                                                                {
+                                                                    <div class="mb-1">
+                                                                        <i class="bi bi-gender-ambiguous text-muted"></i>
+                                                                        <span class="text-muted">Giới tính: </span>
+                                                                        <strong>@hs.GioiTinh</strong>
+                                                                    </div>
+                                                                }
+                                                                @if (!string.IsNullOrEmpty(hs.MoiQuanHe))
+                                                                {
+                                                                    <div class="mb-1">
+                                                                        <i class="bi bi-people text-muted"></i>
+                                                                        <span class="text-muted">Mối quan hệ: </span>
+                                                                        <strong>@hs.MoiQuanHe</strong>
+                                                                    </div>
+                                                                }
+                                                                @if (!string.IsNullOrEmpty(hs.SDT))
+                                                                {
+                                                                    <div class="mb-1">
+                                                                        <i class="bi bi-telephone text-muted"></i>
+                                                                        <span class="text-muted">SĐT: </span>
+                                                                        <strong>@hs.SDT</strong>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="mt-3">
+                                    <a asp-controller="HoSoSucKhoe" asp-action="Create" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-plus-circle"></i> Thêm hồ sơ sức khỏe mới
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning d-flex align-items-center">
+                                    <i class="bi bi-exclamation-triangle me-3" style="font-size: 2rem;"></i>
+                                    <div class="flex-grow-1">
+                                        <h5 class="alert-heading">Chưa có hồ sơ sức khỏe</h5>
+                                        <p class="mb-2">Bạn cần tạo ít nhất một hồ sơ sức khỏe để đăng ký khám bệnh.</p>
+                                        <a asp-controller="HoSoSucKhoe" asp-action="Create" class="btn btn-primary">
+                                            <i class="bi bi-plus-circle"></i> Tạo hồ sơ sức khỏe mới
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                            <span asp-validation-for="SelectedHoSoId" class="text-danger d-block mt-2"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LyDoKham" class="form-label">Lý do khám</label>
+                            <textarea asp-for="LyDoKham" class="form-control" rows="3" 
+                                      placeholder="Nhập lý do khám (nếu có)"></textarea>
+                            <span asp-validation-for="LyDoKham" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TrieuChung" class="form-label">Triệu chứng</label>
+                            <textarea asp-for="TrieuChung" class="form-control" rows="3" 
+                                      placeholder="Nhập các triệu chứng (nếu có)"></textarea>
+                            <span asp-validation-for="TrieuChung" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            <a asp-action="Step3" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn4">
+                                <span class="btn-text">Xác nhận</span>
+                                <i class="bi bi-check-circle ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function updateHealthRecordSelection() {
+            document.querySelectorAll('.health-record-card').forEach(function(card) {
+                var radio = card.querySelector('.health-record-radio');
+                if (radio && radio.checked) {
+                    card.classList.add('selected');
+                    card.style.borderColor = 'var(--primary-color)';
+                    card.style.background = 'linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.02) 100%)';
+                    card.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.1)';
+                } else {
+                    card.classList.remove('selected');
+                    card.style.borderColor = 'var(--gray-200)';
+                    card.style.background = 'var(--bg-primary)';
+                    card.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        // Cập nhật style khi chọn radio
+        document.querySelectorAll('.health-record-radio').forEach(function(radio) {
+            radio.addEventListener('change', updateHealthRecordSelection);
+        });
+
+        // Loading state cho form submit
+        const bookingForm4 = document.getElementById('bookingForm4');
+        if (bookingForm4) {
+            bookingForm4.addEventListener('submit', function(e) {
+                const submitBtn = document.getElementById('submitBtn4');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+
+        // Khởi tạo khi trang load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateHealthRecordSelection();
+        });
+    </script>
+}
+

@@ -1,0 +1,897 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="@(ViewData["Description"] ?? "Hệ thống đăng ký khám bệnh trực tuyến - Đặt lịch khám bệnh nhanh chóng, tiện lợi và an toàn. Chăm sóc sức khỏe toàn diện với đội ngũ bác sĩ giàu kinh nghiệm.")" />
+    <meta name="keywords" content="đăng ký khám bệnh, đặt lịch khám, khám bệnh trực tuyến, bệnh viện, bác sĩ, chăm sóc sức khỏe, y tế, hồ sơ sức khỏe điện tử, tư vấn sức khỏe" />
+    <meta name="author" content="Hệ Thống Y Tế - DoAnChuyenNganh" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="language" content="Vietnamese" />
+    <meta name="geo.region" content="VN" />
+    <meta name="geo.placename" content="Việt Nam" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}{Context.Request.QueryString}")" />
+    <meta property="og:title" content="@ViewData["Title"] - Hệ Thống Y Tế" />
+    <meta property="og:description" content="@(ViewData["Description"] ?? "Hệ thống đăng ký khám bệnh trực tuyến - Đặt lịch khám bệnh nhanh chóng, tiện lợi và an toàn")" />
+    <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/images/og-image.jpg")" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Hệ Thống Y Tế" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}{Context.Request.QueryString}")" />
+    <meta name="twitter:title" content="@ViewData["Title"] - Hệ Thống Y Tế" />
+    <meta name="twitter:description" content="@(ViewData["Description"] ?? "Hệ thống đăng ký khám bệnh trực tuyến - Đặt lịch khám bệnh nhanh chóng, tiện lợi và an toàn")" />
+    <meta name="twitter:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/images/twitter-image.jpg")" />
+    
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "MedicalOrganization",
+        "name": "Hệ Thống Y Tế",
+        "description": "Hệ thống đăng ký khám bệnh trực tuyến - Chăm sóc sức khỏe toàn diện, tin cậy và chuyên nghiệp",
+        "url": "@($"{Context.Request.Scheme}://{Context.Request.Host}")",
+        "logo": "@($"{Context.Request.Scheme}://{Context.Request.Host}/images/logo.png")",
+        "contactPoint": {
+            "@@type": "ContactPoint",
+            "telephone": "+84-28-1234-5678",
+            "contactType": "customer service",
+            "areaServed": "VN",
+            "availableLanguage": "Vietnamese"
+        },
+        "address": {
+            "@@type": "PostalAddress",
+            "addressCountry": "VN",
+            "addressLocality": "Thành phố Hồ Chí Minh"
+        },
+        "medicalSpecialty": ["General Practice", "Cardiology", "Dentistry", "Pediatrics"]
+    }
+    </script>
+    
+    <link rel="canonical" href="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}{Context.Request.QueryString}")" />
+    <title>@ViewData["Title"] - Hệ Thống Y Tế | Đăng ký khám bệnh trực tuyến</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DoAnChuyenNganh.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-hospital"></i>
+                    <span>HỆ THỐNG Y TẾ</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                            <span class="nav-icon"><i class="bi bi-house-door"></i></span>
+                            <span class="nav-text">Trang chủ</span>
+                            @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index")
+                            {
+                                <span class="nav-dot"></span>
+                            }
+                        </a>
+                    </li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <!-- Hồ sơ cá nhân - Hiển thị cho tất cả role -->
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")" asp-controller="Account" asp-action="Profile">
+                                <span class="nav-icon"><i class="bi bi-person-circle"></i></span>
+                                <span class="nav-text">Hồ sơ cá nhân</span>
+                                @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile")
+                                {
+                                    <span class="nav-dot"></span>
+                                }
+                            </a>
+                        </li>
+
+                        <!-- Chỉ hiển thị cho Bệnh Nhân (không phải Bác Sĩ, Nhân Viên Y Tế, Quản Trị Viên) -->
+                        @if (!User.IsInRole("Bác Sĩ") && !User.IsInRole("Nhân Viên Y Tế") && !User.IsInRole("Quản Trị Viên"))
+                        {
+                            <!-- Hồ sơ sức khỏe - Chỉ Bệnh Nhân -->
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "HoSoSucKhoe" ? "active" : "")" asp-controller="HoSoSucKhoe" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-file-medical"></i></span>
+                                    <span class="nav-text">Hồ sơ sức khỏe</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "HoSoSucKhoe")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+
+                            <!-- Đăng ký khám bệnh - Chỉ Bệnh Nhân -->
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Booking" ? "active" : "")" asp-controller="Booking" asp-action="Step1">
+                                    <span class="nav-icon"><i class="bi bi-calendar-check"></i></span>
+                                    <span class="nav-text">Đăng ký khám bệnh</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Booking")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+
+                            <!-- Đặt lịch tiêm chủng - Chỉ Bệnh Nhân -->
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Vaccination" && ViewContext.RouteData.Values["action"]?.ToString() == "Book" ? "active" : "")" asp-controller="Vaccination" asp-action="Book">
+                                    <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
+                                    <span class="nav-text">Đặt lịch tiêm chủng</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Vaccination" && ViewContext.RouteData.Values["action"]?.ToString() == "Book")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Lịch khám của tôi - Ẩn với Bác Sĩ và Nhân Viên Y Tế, Quản Trị Viên xem thống kê, Bệnh Nhân xem toàn quyền -->
+                        @if (!User.IsInRole("Bác Sĩ") && !User.IsInRole("Nhân Viên Y Tế"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Booking" && ViewContext.RouteData.Values["action"]?.ToString() == "MyBookings" ? "active" : "")" asp-controller="Booking" asp-action="MyBookings">
+                                    <span class="nav-icon"><i class="bi bi-calendar-event"></i></span>
+                                    <span class="nav-text">Lịch khám của tôi</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Booking" && ViewContext.RouteData.Values["action"]?.ToString() == "MyBookings")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Lịch tiêm của tôi - Ẩn với Bác Sĩ và Nhân Viên Y Tế, Quản Trị Viên xem thống kê, Bệnh Nhân xem toàn quyền -->
+                        @if (!User.IsInRole("Bác Sĩ") && !User.IsInRole("Nhân Viên Y Tế"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Vaccination" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Vaccination" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-shield-fill-check"></i></span>
+                                    <span class="nav-text">Lịch tiêm của tôi</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Vaccination" && ViewContext.RouteData.Values["action"]?.ToString() == "Index")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Lịch Sử - Bệnh Nhân xem lịch sử khám và tiêm, Ẩn với Bác Sĩ và Nhân Viên Y Tế -->
+                        @if (!User.IsInRole("Bác Sĩ") && !User.IsInRole("Nhân Viên Y Tế") && !User.IsInRole("Quản Trị Viên"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LichSu" ? "active" : "")" asp-controller="LichSu" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+                                    <span class="nav-text">Lịch Sử</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "LichSu")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Phản hồi & Đánh giá - Hiển thị cho tất cả role trừ Quản Trị Viên (sẽ hiển thị ở dưới) -->
+                        @if (!User.IsInRole("Quản Trị Viên"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PhanHoi" ? "active" : "")" asp-controller="PhanHoi" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-chat-square-text"></i></span>
+                                    <span class="nav-text">Phản hồi & Đánh giá</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "PhanHoi")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Quản lý - Chỉ Quản Trị Viên -->
+                        @if (User.IsInRole("Quản Trị Viên"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BenhVien" ? "active" : "")" asp-controller="BenhVien" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-building"></i></span>
+                                    <span class="nav-text">Quản lý bệnh viện</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "BenhVien")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ChuyenKhoa" ? "active" : "")" asp-controller="ChuyenKhoa" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-hospital"></i></span>
+                                    <span class="nav-text">Quản lý chuyên khoa</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "ChuyenKhoa")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PhongKham" ? "active" : "")" asp-controller="PhongKham" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-door-open"></i></span>
+                                    <span class="nav-text">Quản lý phòng khám</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "PhongKham")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "KhoThuoc" ? "active" : "")" asp-controller="KhoThuoc" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
+                                    <span class="nav-text">Quản lý kho thuốc</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "KhoThuoc")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Thuoc" ? "active" : "")" asp-controller="Thuoc" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-capsule"></i></span>
+                                    <span class="nav-text">Quản lý thuốc</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Thuoc")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BacSi" ? "active" : "")" asp-controller="BacSi" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
+                                    <span class="nav-text">Quản lý bác sĩ</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "BacSi")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "NhanVienYTe" ? "active" : "")" asp-controller="NhanVienYTe" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-person-hearts"></i></span>
+                                    <span class="nav-text">Quản lý nhân viên y tế</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "NhanVienYTe")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "KhoVacXin" ? "active" : "")" asp-controller="KhoVacXin" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-boxes"></i></span>
+                                    <span class="nav-text">Quản lý kho vắc xin</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "KhoVacXin")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VacXin" ? "active" : "")" asp-controller="VacXin" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-shield-fill-check"></i></span>
+                                    <span class="nav-text">Quản lý vắc xin</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "VacXin")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LoaiVacXin" ? "active" : "")" asp-controller="LoaiVacXin" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-tags"></i></span>
+                                    <span class="nav-text">Quản lý loại vắc xin</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "LoaiVacXin")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+
+                            <!-- Lịch Sử - Quản Trị Viên (hiển thị ở dưới cùng) -->
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LichSu" ? "active" : "")" asp-controller="LichSu" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+                                    <span class="nav-text">Lịch Sử</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "LichSu")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+
+                            <!-- Phản hồi & Đánh giá - Quản Trị Viên (hiển thị ở dưới cùng) -->
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PhanHoi" ? "active" : "")" asp-controller="PhanHoi" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-chat-square-text"></i></span>
+                                    <span class="nav-text">Phản hồi & Đánh giá</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "PhanHoi")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Bác Sĩ -->
+                        @if (User.IsInRole("Bác Sĩ"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "BacSiProfile" ? "active" : "")" asp-controller="BacSiProfile" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-person-vcard"></i></span>
+                                    <span class="nav-text">Thông tin bác sĩ</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "BacSiProfile")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DoctorDashboard" ? "active" : "")" asp-controller="DoctorDashboard" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-calendar-check"></i></span>
+                                    <span class="nav-text">Lịch làm việc khám Bệnh</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "DoctorDashboard")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationDoctor" ? "active" : "")" asp-controller="VaccinationDoctor" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+                                    <span class="nav-text">Lịch làm việc tiêm chủng</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationDoctor")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Nhân Viên Y Tế -->
+                        @if (User.IsInRole("Nhân viên y tế"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "NhanVienYTeProfile" ? "active" : "")" asp-controller="NhanVienYTeProfile" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-person-vcard"></i></span>
+                                    <span class="nav-text">Thông tin nhân viên y tế</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "NhanVienYTeProfile")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "NurseDashboard" ? "active" : "")" asp-controller="NurseDashboard" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-calendar-check"></i></span>
+                                    <span class="nav-text">Lịch làm việc</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "NurseDashboard")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationNurse" ? "active" : "")" asp-controller="VaccinationNurse" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-shield-fill-check"></i></span>
+                                    <span class="nav-text">Tiêm chủng</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationNurse")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Nhân Viên Y Tế"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationNurse" ? "active" : "")" asp-controller="VaccinationNurse" asp-action="Index">
+                                    <span class="nav-icon"><i class="bi bi-syringe"></i></span>
+                                    <span class="nav-text">Tiêm chủng</span>
+                                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "VaccinationNurse")
+                                    {
+                                        <span class="nav-dot"></span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <p class="copyright">© 2025 - DoAnChuyenNganh</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                <div class="header-right">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <!-- Thông báo -->
+                        <div class="notification-container">
+                            <button type="button" class="notification-btn" id="notificationBtn" aria-label="Xem thông báo">
+                                <i class="bi bi-bell"></i>
+                                @await Component.InvokeAsync("ThongBao")
+                            </button>
+                        </div>
+                        
+                        <div class="user-info">
+                            <span class="user-name">Xin chào, @User.Identity.Name!</span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn-logout">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="auth-links">
+                            <a class="btn-auth" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            <a class="btn-auth" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                        </div>
+                    }
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="page-content">
+                @RenderBody()
+            </main>
+
+            <!-- Footer -->
+            <footer class="main-footer" role="contentinfo">
+                <div class="footer-container">
+                    <div class="container">
+                        <div class="row g-4">
+                            <!-- About Section -->
+                            <div class="col-lg-4 col-md-6">
+                                <div class="footer-section">
+                                    <h3 class="footer-title">
+                                        <i class="bi bi-hospital me-2"></i>
+                                        Hệ Thống Y Tế
+                                    </h3>
+                                    <p class="footer-description">
+                                        Hệ thống đăng ký khám bệnh trực tuyến hiện đại, tiện lợi và an toàn. 
+                                        Chúng tôi cam kết mang đến dịch vụ chăm sóc sức khỏe tốt nhất cho bạn và gia đình.
+                                    </p>
+                                    <div class="social-links">
+                                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" 
+                                           aria-label="Facebook" class="social-link">
+                                            <i class="bi bi-facebook"></i>
+                                        </a>
+                                        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" 
+                                           aria-label="YouTube" class="social-link">
+                                            <i class="bi bi-youtube"></i>
+                                        </a>
+                                        <a href="https://www.zalo.me" target="_blank" rel="noopener noreferrer" 
+                                           aria-label="Zalo" class="social-link">
+                                            <i class="bi bi-chat-dots"></i>
+                                        </a>
+                                        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" 
+                                           aria-label="LinkedIn" class="social-link">
+                                            <i class="bi bi-linkedin"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Links Section -->
+                            <div class="col-lg-2 col-md-6">
+                                <div class="footer-section">
+                                    <h4 class="footer-heading">Liên kết nhanh</h4>
+                                    <ul class="footer-links">
+                                        <li>
+                                            <a asp-controller="Home" asp-action="Index">
+                                                <i class="bi bi-chevron-right me-2"></i>Trang chủ
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-controller="Home" asp-action="Branches">
+                                                <i class="bi bi-chevron-right me-2"></i>Chi nhánh
+                                            </a>
+                                        </li>
+                                        @if (User.Identity?.IsAuthenticated == true)
+                                        {
+                                            <li>
+                                                <a asp-controller="Booking" asp-action="Step1">
+                                                    <i class="bi bi-chevron-right me-2"></i>Đăng ký khám bệnh
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="Booking" asp-action="MyBookings">
+                                                    <i class="bi bi-chevron-right me-2"></i>Lịch khám của tôi
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="HoSoSucKhoe" asp-action="Index">
+                                                    <i class="bi bi-chevron-right me-2"></i>Hồ sơ sức khỏe
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="Account" asp-action="Profile">
+                                                    <i class="bi bi-chevron-right me-2"></i>Hồ sơ cá nhân
+                                                </a>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li>
+                                                <a asp-controller="Account" asp-action="Login">
+                                                    <i class="bi bi-chevron-right me-2"></i>Đăng nhập
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="Account" asp-action="Register">
+                                                    <i class="bi bi-chevron-right me-2"></i>Đăng ký
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Services Section -->
+                            <div class="col-lg-2 col-md-6">
+                                <div class="footer-section">
+                                    <h4 class="footer-heading">Dịch vụ</h4>
+                                    <ul class="footer-links">
+                                        <li>
+                                            <a href="#">
+                                                <i class="bi bi-chevron-right me-2"></i>Khám tổng quát
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <i class="bi bi-chevron-right me-2"></i>Khám chuyên khoa
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <i class="bi bi-chevron-right me-2"></i>Tư vấn sức khỏe
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <i class="bi bi-chevron-right me-2"></i>Xét nghiệm
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <i class="bi bi-chevron-right me-2"></i>Tiêm chủng
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Contact Section -->
+                            <div class="col-lg-4 col-md-6">
+                                <div class="footer-section">
+                                    <h4 class="footer-heading">Thông tin liên hệ</h4>
+                                    <ul class="footer-contact">
+                                        <li class="contact-item">
+                                            <div class="contact-icon">
+                                                <i class="bi bi-geo-alt-fill"></i>
+                                            </div>
+                                            <div class="contact-info">
+                                                <strong>Địa chỉ:</strong>
+                                                <address class="mb-0">
+                                                    123 Đường ABC, Phường XYZ, Quận 1<br>
+                                                    Thành phố Hồ Chí Minh, Việt Nam
+                                                </address>
+                                            </div>
+                                        </li>
+                                        <li class="contact-item">
+                                            <div class="contact-icon">
+                                                <i class="bi bi-telephone-fill"></i>
+                                            </div>
+                                            <div class="contact-info">
+                                                <strong>Điện thoại:</strong>
+                                                <a href="tel:+84123456789" class="contact-link">
+                                                    +84 (28) 1234 5678
+                                                </a>
+                                            </div>
+                                        </li>
+                                        <li class="contact-item">
+                                            <div class="contact-icon">
+                                                <i class="bi bi-envelope-fill"></i>
+                                            </div>
+                                            <div class="contact-info">
+                                                <strong>Email:</strong>
+                                                <a href="mailto:info@hethongyte.com" class="contact-link">
+                                                    info@hethongyte.com
+                                                </a>
+                                            </div>
+                                        </li>
+                                        <li class="contact-item">
+                                            <div class="contact-icon">
+                                                <i class="bi bi-clock-fill"></i>
+                                            </div>
+                                            <div class="contact-info">
+                                                <strong>Giờ làm việc:</strong>
+                                                <span>Thứ 2 - Chủ nhật: 7:00 - 20:00</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Bottom -->
+                        <div class="footer-bottom">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <p class="copyright-text mb-0">
+                                        &copy; @DateTime.Now.Year <strong>Hệ Thống Y Tế</strong>. 
+                                        Tất cả quyền được bảo lưu.
+                                    </p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <div class="footer-legal-links">
+                                        <a href="#" class="legal-link">Chính sách bảo mật</a>
+                                        <span class="separator">|</span>
+                                        <a href="#" class="legal-link">Điều khoản sử dụng</a>
+                                        <span class="separator">|</span>
+                                        <a href="#" class="legal-link">Giấy phép hoạt động</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Chatbot Widget -->
+    @await Html.PartialAsync("_Chatbot")
+
+    <!-- Notification Modal Overlay - Đặt ở cấp độ body để không bị giới hạn -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div id="notificationModal" class="notification-modal" role="dialog" aria-labelledby="notificationModalTitle" aria-hidden="true">
+            <div class="notification-modal-overlay"></div>
+            <div class="notification-modal-content">
+                <div class="notification-modal-header">
+                    <h5 id="notificationModalTitle" class="notification-modal-title">
+                        <i class="bi bi-bell-fill me-2"></i>Thông báo của tôi
+                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="markAllReadBtnModal" style="display: none;">
+                            <i class="bi bi-check-all"></i> Đánh dấu tất cả
+                        </button>
+                        <button type="button" class="btn-close-notification" id="closeNotificationModal" aria-label="Đóng">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="notification-modal-body" id="notificationModalBody">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            // Tự động cập nhật số thông báo chưa đọc mỗi 30 giây
+            $(document).ready(function() {
+                function updateNotificationCount() {
+                    $.ajax({
+                        url: '@Url.Action("GetUnreadCount", "ThongBao")',
+                        type: 'GET',
+                        success: function(data) {
+                            var badge = $('#notificationBtn .notification-badge');
+                            if (data.count > 0) {
+                                if (badge.length === 0) {
+                                    $('#notificationBtn').append('<span class="notification-badge">' + data.count + '</span>');
+                                } else {
+                                    badge.text(data.count);
+                                }
+                            } else {
+                                badge.remove();
+                            }
+                        },
+                        error: function() {
+                            // Silently fail
+                        }
+                    });
+                }
+
+                // Cập nhật ngay lập tức
+                updateNotificationCount();
+
+                // Cập nhật mỗi 30 giây
+                setInterval(updateNotificationCount, 30000);
+
+                // Mở modal thông báo khi click vào biểu tượng
+                $('#notificationBtn').on('click', function(e) {
+                    e.preventDefault();
+                    openNotificationModal();
+                });
+
+                // Đóng modal khi click vào overlay
+                $('.notification-modal-overlay').on('click', function() {
+                    closeNotificationModal();
+                });
+
+                // Đóng modal khi click vào nút đóng
+                $('#closeNotificationModal').on('click', function() {
+                    closeNotificationModal();
+                });
+
+                // Đóng modal khi nhấn ESC
+                $(document).on('keydown', function(e) {
+                    if (e.key === 'Escape' && $('#notificationModal').hasClass('show')) {
+                        closeNotificationModal();
+                    }
+                });
+
+                // Mở modal thông báo
+                function openNotificationModal() {
+                    var modal = $('#notificationModal');
+                    var modalBody = $('#notificationModalBody');
+                    
+                    // Load thông báo
+                    modalBody.html('<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Đang tải...</span></div></div>');
+                    
+                    $.ajax({
+                        url: '@Url.Action("GetNotificationsPartial", "ThongBao")',
+                        type: 'GET',
+                        success: function(data) {
+                            modalBody.html(data);
+                            
+                            // Kiểm tra có thông báo chưa đọc không
+                            var hasUnread = modalBody.find('.list-group-item-primary').length > 0;
+                            $('#markAllReadBtnModal').toggle(hasUnread);
+                            
+                            // Đánh dấu đã đọc khi click vào thông báo
+                            modalBody.find('.notification-item').on('click', function(e) {
+                                if (!$(e.target).closest('.mark-read-btn').length) {
+                                    var id = $(this).data('id');
+                                    markAsReadSilent(id);
+                                }
+                            });
+                            
+                            // Đánh dấu đã đọc khi click nút
+                            modalBody.find('.mark-read-btn').on('click', function(e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                var id = $(this).data('id');
+                                markAsRead(id);
+                            });
+                            
+                            // Đánh dấu tất cả đã đọc
+                            $('#markAllReadBtnModal').off('click').on('click', function() {
+                                if (confirm('Bạn có chắc muốn đánh dấu tất cả thông báo là đã đọc?')) {
+                                    markAllAsRead();
+                                }
+                            });
+                        },
+                        error: function() {
+                            modalBody.html('<div class="alert alert-danger">Có lỗi xảy ra khi tải thông báo.</div>');
+                        }
+                    });
+                    
+                    // Hiển thị modal với animation
+                    modal.addClass('show');
+                    $('body').addClass('modal-open');
+                }
+
+                // Đóng modal thông báo
+                function closeNotificationModal() {
+                    var modal = $('#notificationModal');
+                    modal.removeClass('show');
+                    $('body').removeClass('modal-open');
+                }
+
+                // Đánh dấu đã đọc
+                function markAsRead(id) {
+                    $.ajax({
+                        url: '@Url.Action("MarkAsRead", "ThongBao")',
+                        type: 'POST',
+                        data: {
+                            id: id,
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                // Reload thông báo trong modal
+                                openNotificationModal();
+                                // Cập nhật số thông báo
+                                updateNotificationCount();
+                            }
+                        },
+                        error: function() {
+                            alert('Có lỗi xảy ra khi đánh dấu thông báo');
+                        }
+                    });
+                }
+
+                // Đánh dấu đã đọc im lặng
+                function markAsReadSilent(id) {
+                    $.ajax({
+                        url: '@Url.Action("MarkAsRead", "ThongBao")',
+                        type: 'POST',
+                        data: {
+                            id: id,
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(response) {
+                            // Cập nhật số thông báo
+                            updateNotificationCount();
+                        },
+                        error: function() {
+                            // Im lặng
+                        }
+                    });
+                }
+
+                // Đánh dấu tất cả đã đọc
+                function markAllAsRead() {
+                    $.ajax({
+                        url: '@Url.Action("MarkAllAsRead", "ThongBao")',
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                // Reload thông báo trong modal
+                                openNotificationModal();
+                                // Cập nhật số thông báo
+                                updateNotificationCount();
+                            }
+                        },
+                        error: function() {
+                            alert('Có lỗi xảy ra khi đánh dấu tất cả thông báo');
+                        }
+                    });
+                }
+            });
+        </script>
+    }
+</body>
+</html>

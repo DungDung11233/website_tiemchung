@@ -1,0 +1,175 @@
+@model DoAnChuyenNganh.Models.KhamLamSang
+
+@{
+    ViewData["Title"] = "Khám lâm sàng trước tiêm";
+    ViewData["Description"] = "Thực hiện khám lâm sàng cho bệnh nhân trước khi tiêm chủng - Kiểm tra sức khỏe và đưa ra kết luận có được tiêm hay không";
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-clipboard2-pulse me-2 text-primary"></i>
+                    Khám lâm sàng trước tiêm
+                </h1>
+                <p class="text-muted">@ViewData["Description"]</p>
+            </div>
+
+            <!-- Thông tin bệnh nhân -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        Thông tin bệnh nhân
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Họ tên:</strong> @Model.DangKyLichTiem?.HoSoSucKhoe?.HoTen</p>
+                            <p><strong>Loại vắc xin:</strong> @Model.DangKyLichTiem?.LoaiVacXin?.TenLoaiVX</p>
+                            <p><strong>Số thứ tự khám:</strong> <span class="badge bg-primary fs-5">@Model.SoThuTuKham</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Ngày tiêm:</strong> @Model.DangKyLichTiem?.NgayTiem?.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Giờ tiêm:</strong> @Model.DangKyLichTiem?.ThoiGianTiem?.ToString(@"hh\:mm")</p>
+                            <p><strong>TG khám dự kiến:</strong> <span class="badge bg-info">@Model.ThoiGianKhamDuKien?.ToString(@"hh\:mm")</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form khám -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-medical me-2"></i>
+                        Phiếu khám lâm sàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Examine" method="post">
+                        <input type="hidden" asp-for="MaKLS" />
+
+                        <div class="mb-3">
+                            <label asp-for="MaPK" class="form-label">Phòng khám <span class="text-danger">*</span></label>
+                            <select asp-for="MaPK" class="form-select" required>
+                                <option value="">-- Chọn phòng khám --</option>
+                                @foreach (var pk in ViewBag.PhongKhams)
+                                {
+                                    <option value="@pk.MaPK">@pk.TenPK</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TrieuChung" class="form-label">Triệu chứng</label>
+                            <textarea asp-for="TrieuChung" class="form-control" rows="2" 
+                                      placeholder="Ghi lại triệu chứng của bệnh nhân..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="HuyetAp" class="form-label">Huyết áp (mmHg)</label>
+                                <input asp-for="HuyetAp" type="text" class="form-control" placeholder="Ví dụ: 120/80" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ThanNhiet" class="form-label">Nhiệt độ (°C)</label>
+                                <input asp-for="ThanNhiet" type="number" step="0.1" class="form-control" placeholder="Ví dụ: 36.5" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChiSoMach" class="form-label">Mạch (lần/phút)</label>
+                                <input asp-for="ChiSoMach" type="number" class="form-control" placeholder="Ví dụ: 75" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ChieuCao" class="form-label">Chiều cao (cm)</label>
+                                <input asp-for="ChieuCao" type="number" step="0.1" class="form-control" placeholder="Ví dụ: 165" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CanNang" class="form-label">Cân nặng (kg)</label>
+                                <input asp-for="CanNang" type="number" step="0.1" class="form-control" placeholder="Ví dụ: 60" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Kết luận <span class="text-danger">*</span></label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="ketLuan" id="duocTiem" 
+                                           value="Được tiêm" required />
+                                    <label class="form-check-label text-success fw-bold" for="duocTiem">
+                                        <i class="bi bi-check-circle"></i> Được tiêm
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="ketLuan" id="tamHoan" 
+                                           value="Tạm hoãn tiêm" required />
+                                    <label class="form-check-label text-danger fw-bold" for="tamHoan">
+                                        <i class="bi bi-x-circle"></i> Tạm hoãn tiêm
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3" id="lyDoTamHoanDiv" style="display:none;">
+                            <label asp-for="LyDoTamHoan" class="form-label">Lý do tạm hoãn</label>
+                            <textarea asp-for="LyDoTamHoan" class="form-control" rows="2" 
+                                      placeholder="Ghi rõ lý do tại sao tạm hoãn tiêm..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GhiChu" class="form-label">Ghi chú</label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="2" 
+                                      placeholder="Ghi chú bổ sung..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-5" id="submitBtn">
+                                <span class="btn-text">Hoàn thành khám</span>
+                                <i class="bi bi-check-circle ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.querySelectorAll('input[name="ketLuan"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.getElementById('lyDoTamHoanDiv').style.display = 
+                    this.value === 'Tạm hoãn tiêm' ? 'block' : 'none';
+            });
+        });
+
+        // Loading state cho form submit
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}
+

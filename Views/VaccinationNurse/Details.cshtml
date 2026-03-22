@@ -1,0 +1,222 @@
+@model DoAnChuyenNganh.Models.PhieuTiem
+
+@{
+    ViewData["Title"] = "Chi tiết phiếu tiêm";
+    ViewData["Description"] = "Chi tiết đầy đủ về phiếu tiêm chủng - Thông tin bệnh nhân, phiếu khám lâm sàng, phiếu tiêm và kết quả tiêm";
+}
+
+<main class="fade-in-up">
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-2">
+                        <i class="bi bi-file-medical me-2 text-primary"></i>
+                        Chi tiết phiếu tiêm
+                    </h1>
+                    <p class="text-muted mb-0">@ViewData["Description"]</p>
+                </div>
+                <a asp-action="Index" class="btn btn-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i> Quay lại
+                </a>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Thông tin bệnh nhân -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        Thông tin bệnh nhân
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Họ tên:</strong> @Model.KhamLamSang?.DangKyLichTiem?.HoSoSucKhoe?.HoTen</p>
+                            <p><strong>Loại vắc xin:</strong> @Model.KhamLamSang?.DangKyLichTiem?.LoaiVacXin?.TenLoaiVX</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Ngày tiêm:</strong> @Model.NgayTiem?.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Trạng thái:</strong> 
+                                @{
+                                    var ttBadge1 = Model.TrangThaiThanhToan switch
+                                    {
+                                        "Chưa thanh toán" => "bg-warning text-dark",
+                                        "Đã thanh toán" => "bg-success text-white",
+                                        "Đã tiêm" => "bg-info text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+                                }
+                                <span class="badge @ttBadge1 fw-bold">@Model.TrangThaiThanhToan</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phiếu khám lâm sàng -->
+            @if (Model.KhamLamSang != null)
+            {
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clipboard-pulse me-2"></i>
+                            Phiếu khám lâm sàng
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Bác sĩ khám:</strong> @Model.KhamLamSang.BacSi?.TenBS</p>
+                                <p><strong>Chuyên khoa:</strong> @Model.KhamLamSang.BacSi?.ChuyenKhoa?.TenCK</p>
+                                <p><strong>Phòng khám:</strong> @Model.KhamLamSang.PhongKham?.TenPK</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Huyết áp:</strong> @Model.KhamLamSang.HuyetAp</p>
+                                <p><strong>Nhiệt độ:</strong> @Model.KhamLamSang.ThanNhiet°C</p>
+                                <p><strong>Kết luận:</strong> <span class="badge bg-success">@Model.KhamLamSang.KetLuanSoBo</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Phiếu tiêm -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-medical me-2"></i>
+                        Phiếu tiêm chủng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Số thứ tự tiêm:</strong> <span class="badge bg-primary fs-5">@Model.SoThuTuTiem</span></p>
+                            <p><strong>TG tiêm dự kiến:</strong> <span class="badge bg-info">@Model.ThoiGianTiemDuKien?.ToString(@"hh\:mm")</span></p>
+                            <p><strong>Mũi tiêm:</strong> <span class="badge bg-secondary">Mũi @Model.MuiTiem</span></p>
+                            <p><strong>Liều lượng:</strong> @Model.LieuLuong</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Vắc xin:</strong> @Model.VacXin?.LoaiVacXin?.TenLoaiVX</p>
+                            <p><strong>Số lô:</strong> @Model.SoLo</p>
+                            <p><strong>Hạn sử dụng:</strong> @Model.HanSuDung?.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Phòng tiêm:</strong> @Model.PhongKham?.TenPK</p>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Giá tiền:</strong> <span class="text-danger fs-5">@Model.GiaTien.ToString("N0") VNĐ</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Trạng thái:</strong> 
+                                @{
+                                    var ttBadge2 = Model.TrangThaiThanhToan switch
+                                    {
+                                        "Chưa thanh toán" => "bg-warning text-dark",
+                                        "Đã thanh toán" => "bg-success text-white",
+                                        "Đã tiêm" => "bg-info text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+                                }
+                                <span class="badge @ttBadge2 fw-bold">@Model.TrangThaiThanhToan</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    @if (Model.ThanhToan != null)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>Đã thanh toán</strong> vào @Model.ThanhToan.NgayTT
+                            @if (Model.ThanhToan.PhuongThucThanhToan != null)
+                            {
+                                <text>qua @Model.ThanhToan.PhuongThucThanhToan.TenPTTT</text>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Kết quả tiêm -->
+            @if (Model.KetQuaTiem != null)
+            {
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Kết quả tiêm chủng
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Ngày tiêm thực tế:</strong> @Model.KetQuaTiem.NgayTiem.ToString("dd/MM/yyyy HH:mm")</p>
+                                <p><strong>Vị trí tiêm:</strong> @Model.KetQuaTiem.ViTriTiem</p>
+                                <p><strong>Mũi thứ:</strong> @Model.KetQuaTiem.MuiThu</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Nhân viên thực hiện:</strong> @Model.KetQuaTiem.NhanVienYTe?.TenNV</p>
+                                @if (Model.KetQuaTiem.NgayHenTiemTiep.HasValue)
+                                {
+                                    <p><strong>Ngày hẹn mũi tiếp:</strong> @Model.KetQuaTiem.NgayHenTiemTiep.Value.ToString("dd/MM/yyyy")</p>
+                                }
+                                <p><strong>Trạng thái:</strong> <span class="badge bg-success text-white fw-bold">@Model.KetQuaTiem.TrangThai</span></p>
+                            </div>
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.KetQuaTiem.PhanUng))
+                        {
+                            <div class="alert alert-warning mt-3">
+                                <strong><i class="bi bi-exclamation-triangle me-2"></i>Phản ứng sau tiêm:</strong>
+                                @Model.KetQuaTiem.PhanUng
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success mt-3">
+                                <i class="bi bi-check-circle me-2"></i>Không có phản ứng sau tiêm
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.KetQuaTiem.GhiChu))
+                        {
+                            <p class="text-muted mb-0"><strong>Ghi chú:</strong> @Model.KetQuaTiem.GhiChu</p>
+                        }
+                    </div>
+                </div>
+            }
+            else if (Model.TrangThaiThanhToan == "Đã thanh toán")
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Phiếu tiêm đã thanh toán, đang chờ thực hiện tiêm.
+                </div>
+                <div class="text-center">
+                    <a asp-action="Administer" asp-route-id="@Model.MaPhieuTiem" class="btn btn-success btn-lg">
+                        <i class="bi bi-syringe me-2"></i> Thực hiện tiêm chủng
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+</main>
+

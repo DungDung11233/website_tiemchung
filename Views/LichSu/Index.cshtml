@@ -1,0 +1,176 @@
+@model DoAnChuyenNganh.Models.ViewModels.LichSuViewModel
+
+@{
+    ViewData["Title"] = "Lịch Sử";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="bi bi-clock-history me-2"></i>Lịch Sử</h2>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-3" id="historyTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="kham-tab" data-bs-toggle="tab" data-bs-target="#kham" type="button" role="tab">
+                        <i class="bi bi-hospital me-2"></i>Lịch sử khám bệnh
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tiem-tab" data-bs-toggle="tab" data-bs-target="#tiem" type="button" role="tab">
+                        <i class="bi bi-shield-fill-check me-2"></i>Lịch sử tiêm chủng
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="historyTabContent">
+                <!-- Tab 1: Lịch sử khám bệnh -->
+                <div class="tab-pane fade show active" id="kham" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            @if (!Model.LichSuKhamBenh.Any())
+                            {
+                                <div class="text-center py-5">
+                                    <i class="bi bi-inbox" style="font-size: 48px; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Bạn chưa có lịch sử khám bệnh nào</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Ngày khám</th>
+                                                <th>Bệnh viện</th>
+                                                <th>Chuyên khoa</th>
+                                                <th>Bác sĩ</th>
+                                                <th>Chẩn đoán</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.LichSuKhamBenh)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @if (item.NgayKham.HasValue)
+                                                        {
+                                                            <span>@item.NgayKham.Value.ToString("dd/MM/yyyy")</span>
+                                                            <br>
+                                                            <small class="text-muted">@item.NgayKham.Value.ToString("HH:mm")</small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">N/A</span>
+                                                        }
+                                                    </td>
+                                                    <td>@(item.TenBenhVien ?? item.PhieuKhamBenh?.DangKyLichKhamBenh?.BenhVien?.TenBV ?? "N/A")</td>
+                                                    <td>@(item.TenChuyenKhoa ?? item.PhieuKhamBenh?.DangKyLichKhamBenh?.ChuyenKhoa?.TenCK ?? "N/A")</td>
+                                                    <td>@(item.TenBacSi ?? "N/A")</td>
+                                                    <td>
+                                                        @if (!string.IsNullOrWhiteSpace(item.ChuanDoan))
+                                                        {
+                                                            <span class="badge bg-info">@item.ChuanDoan</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">Chưa có</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <a asp-action="Details" asp-route-id="@item.MaLS" class="btn btn-sm btn-primary">
+                                                            <i class="bi bi-eye"></i> Xem chi tiết
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Lịch sử tiêm chủng -->
+                <div class="tab-pane fade" id="tiem" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            @if (!Model.LichSuTiemChung.Any())
+                            {
+                                <div class="text-center py-5">
+                                    <i class="bi bi-inbox" style="font-size: 48px; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Bạn chưa có lịch sử tiêm chủng nào</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Ngày tiêm</th>
+                                                <th>Loại vắc xin</th>
+                                                <th>Mũi tiêm</th>
+                                                <th>Vị trí tiêm</th>
+                                                <th>Kết quả</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.LichSuTiemChung)
+                                            {
+                                                var ketQuaTiem = item.KhamLamSang?.PhieuTiems?.FirstOrDefault()?.KetQuaTiem;
+                                                <tr>
+                                                    <td>
+                                                        @if (item.NgayTiem.HasValue)
+                                                        {
+                                                            <span>@item.NgayTiem.Value.ToString("dd/MM/yyyy")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">N/A</span>
+                                                        }
+                                                    </td>
+                                                    <td>@(item.LoaiVacXin?.TenLoaiVX ?? "N/A")</td>
+                                                    <td>
+                                                        @if (ketQuaTiem != null)
+                                                        {
+                                                            <span class="badge bg-secondary">Mũi @ketQuaTiem.MuiThu</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">N/A</span>
+                                                        }
+                                                    </td>
+                                                    <td>@(ketQuaTiem?.ViTriTiem ?? "N/A")</td>
+                                                    <td>
+                                                        @if (ketQuaTiem != null)
+                                                        {
+                                                            <span class="badge bg-success">Đã tiêm</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">Chưa có</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <a asp-controller="Vaccination" asp-action="Details" asp-route-id="@item.MaLichTiem" class="btn btn-sm btn-primary">
+                                                            <i class="bi bi-eye"></i> Xem chi tiết
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

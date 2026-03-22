@@ -1,0 +1,318 @@
+@model DoAnChuyenNganh.Models.ViewModels.BookingStep3ViewModel
+@{
+    ViewData["Title"] = "Đăng ký khám bệnh - Bước 3";
+    ViewData["Description"] = "Chọn ngày và giờ khám phù hợp với lịch trình của bạn";
+}
+
+<main class="fade-in-up">
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <!-- Progress Indicator -->
+                <div class="mb-4">
+                    <div class="progress-indicator">
+                        <div class="step completed">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Chọn bệnh viện</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step completed">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Chọn bác sĩ</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step active">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Chọn thời gian</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Xác nhận</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-calendar-event me-2"></i> 
+                            Đăng ký khám bệnh - Bước 3/4
+                        </h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-building me-2 fs-5"></i>
+                                <strong>Bệnh viện:</strong> 
+                                <span class="ms-2">@Model.BenhVienTen</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-hospital me-2 fs-5"></i>
+                                <strong>Chuyên khoa:</strong> 
+                                <span class="ms-2">@Model.ChuyenKhoaTen</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-badge me-2 fs-5"></i>
+                                <strong>Bác sĩ:</strong> 
+                                <span class="ms-2">@(Model.BacSiTen ?? "Hệ thống tự phân công")</span>
+                            </div>
+                        </div>
+
+                        <p class="text-muted mb-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Chọn ngày và giờ khám phù hợp với lịch trình của bạn
+                        </p>
+
+                    <form asp-action="Step3" method="post" id="bookingForm3">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="SelectedDate" class="form-label">Ngày khám <span class="text-danger">*</span></label>
+                            <input asp-for="SelectedDate" type="date" class="form-control" 
+                                   min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" 
+                                   max="@DateTime.Today.AddDays(30).ToString("yyyy-MM-dd")" required>
+                            <span asp-validation-for="SelectedDate" class="text-danger"></span>
+                            <small class="form-text text-muted">Chọn ngày trong vòng 30 ngày tới (trừ thứ 7 và chủ nhật)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SelectedCaKham" class="form-label">Ca khám <span class="text-danger">*</span></label>
+                            <select asp-for="SelectedCaKham" class="form-select" id="caKhamSelect" required>
+                                <option value="">-- Chọn ca khám --</option>
+                                <option value="Sáng">Ca sáng (7:00 - 11:30)</option>
+                                <option value="Chiều">Ca chiều (13:00 - 16:30)</option>
+                            </select>
+                            <span asp-validation-for="SelectedCaKham" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SelectedGioKham" class="form-label">Giờ khám <span class="text-danger">*</span></label>
+                            <select asp-for="SelectedGioKham" class="form-select" id="gioKhamSelect" required>
+                                <option value="">-- Chọn ca khám trước --</option>
+                            </select>
+                            <span asp-validation-for="SelectedGioKham" class="text-danger"></span>
+                            <small class="form-text text-muted">Sau khi chọn ca khám, danh sách giờ khám sẽ hiển thị bên dưới</small>
+                        </div>
+
+                        <!-- Hiển thị bảng giờ khám có sẵn -->
+                        <div id="timeSlotsTable" class="mb-3" style="display: none;">
+                            <h6 class="mb-3">Các giờ khám có sẵn:</h6>
+                            <div class="row" id="timeSlotsContainer">
+                                <!-- Giờ khám sẽ được hiển thị ở đây -->
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            <a asp-action="Step2" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+                                <span class="btn-text">Tiếp theo</span>
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        @{
+            var morningSlotsList = new List<string>();
+            var afternoonSlotsList = new List<string>();
+            
+            if (Model.AvailableTimeSlots != null)
+            {
+                if (Model.AvailableTimeSlots.ContainsKey("Sáng") && Model.AvailableTimeSlots["Sáng"] != null)
+                {
+                    morningSlotsList = Model.AvailableTimeSlots["Sáng"].Select(t => t.ToString(@"hh\:mm")).ToList();
+                }
+                if (Model.AvailableTimeSlots.ContainsKey("Chiều") && Model.AvailableTimeSlots["Chiều"] != null)
+                {
+                    afternoonSlotsList = Model.AvailableTimeSlots["Chiều"].Select(t => t.ToString(@"hh\:mm")).ToList();
+                }
+            }
+        }
+        var morningSlots = @Html.Raw(Json.Serialize(morningSlotsList));
+        var afternoonSlots = @Html.Raw(Json.Serialize(afternoonSlotsList));
+        var chuyenKhoaId = @(ViewBag.ChuyenKhoaId ?? Model.ChuyenKhoaId);
+        var bacSiId = @(ViewBag.BacSiId != null ? ViewBag.BacSiId : "null");
+        var timeSlotAvailability = {}; // Lưu trữ số lượng đăng ký trong mỗi khung giờ
+
+        // Hàm để cập nhật trạng thái các khung giờ dựa trên số lượng đăng ký
+        function updateTimeSlotAvailability(availability) {
+            timeSlotAvailability = availability;
+            updateTimeSlotButtons();
+        }
+
+        // Hàm để cập nhật trạng thái các button khung giờ
+        function updateTimeSlotButtons() {
+            document.querySelectorAll('.time-slot-btn').forEach(function(btn) {
+                var timeSlot = btn.dataset.time;
+                var count = timeSlotAvailability[timeSlot] || 0;
+                
+                // Xóa các class cũ
+                btn.classList.remove('btn-outline-primary', 'btn-outline-danger', 'btn-outline-secondary', 'disabled');
+                
+                if (count >= 2) {
+                    // Khung giờ đã đầy (>= 2 người)
+                    btn.classList.add('btn-outline-secondary', 'disabled');
+                    btn.disabled = true;
+                    btn.title = 'Khung giờ này đã đầy (2/2)';
+                } else if (count === 1) {
+                    // Khung giờ còn 1 chỗ trống
+                    btn.classList.add('btn-outline-danger');
+                    btn.disabled = false;
+                    btn.title = 'Còn 1 chỗ trống (1/2)';
+                } else {
+                    // Khung giờ còn trống
+                    btn.classList.add('btn-outline-primary');
+                    btn.disabled = false;
+                    btn.title = 'Còn trống (0/2)';
+                }
+            });
+        }
+
+        // Hàm để kiểm tra số lượng đăng ký khi người dùng chọn ngày
+        async function checkTimeSlotAvailability(selectedDate) {
+            if (!selectedDate) {
+                return;
+            }
+
+            try {
+                var url = '/Booking/CheckTimeSlotAvailability?date=' + encodeURIComponent(selectedDate) + 
+                         '&chuyenKhoaId=' + chuyenKhoaId;
+                if (bacSiId !== null && bacSiId !== -1) {
+                    url += '&bacSiId=' + bacSiId;
+                }
+
+                var response = await fetch(url);
+                if (response.ok) {
+                    var data = await response.json();
+                    updateTimeSlotAvailability(data);
+                } else {
+                    console.error('Error checking time slot availability');
+                }
+            } catch (error) {
+                console.error('Error checking time slot availability:', error);
+            }
+        }
+
+        // Lắng nghe sự kiện thay đổi ngày khám
+        document.getElementById('SelectedDate').addEventListener('change', function() {
+            var selectedDate = this.value;
+            if (selectedDate) {
+                checkTimeSlotAvailability(selectedDate);
+            } else {
+                // Reset trạng thái nếu không chọn ngày
+                timeSlotAvailability = {};
+                updateTimeSlotButtons();
+            }
+        });
+
+        document.getElementById('caKhamSelect').addEventListener('change', function() {
+            var gioKhamSelect = document.getElementById('gioKhamSelect');
+            var timeSlotsTable = document.getElementById('timeSlotsTable');
+            var timeSlotsContainer = document.getElementById('timeSlotsContainer');
+            var selectedDate = document.getElementById('SelectedDate').value;
+            
+            gioKhamSelect.innerHTML = '<option value="">-- Chọn giờ khám --</option>';
+            timeSlotsContainer.innerHTML = '';
+            
+            if (!this.value) {
+                timeSlotsTable.style.display = 'none';
+                return;
+            }
+            
+            var slots = this.value === 'Sáng' ? morningSlots : afternoonSlots;
+            if (slots && slots.length > 0) {
+                timeSlotsTable.style.display = 'block';
+                
+                slots.forEach(function(slot) {
+                    // Thêm vào dropdown
+                    var option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = slot;
+                    gioKhamSelect.appendChild(option);
+                    
+                    // Thêm vào bảng hiển thị
+                    var col = document.createElement('div');
+                    col.className = 'col-md-3 col-sm-4 col-6 mb-2';
+                    
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-outline-primary w-100 time-slot-btn';
+                    btn.textContent = slot;
+                    btn.dataset.time = slot;
+                    btn.onclick = function() {
+                        // Kiểm tra xem khung giờ có bị disable không
+                        if (this.disabled) {
+                            return;
+                        }
+                        // Xóa active từ các button khác
+                        document.querySelectorAll('.time-slot-btn').forEach(function(b) {
+                            b.classList.remove('active');
+                        });
+                        // Thêm active cho button được chọn
+                        this.classList.add('active');
+                        // Set giá trị cho select
+                        gioKhamSelect.value = this.dataset.time;
+                    };
+                    
+                    col.appendChild(btn);
+                    timeSlotsContainer.appendChild(col);
+                });
+
+                // Cập nhật trạng thái các button sau khi tạo
+                if (selectedDate) {
+                    checkTimeSlotAvailability(selectedDate);
+                }
+            } else {
+                timeSlotsTable.style.display = 'none';
+            }
+        });
+        
+        // Khi chọn từ dropdown, cập nhật button
+        document.getElementById('gioKhamSelect').addEventListener('change', function() {
+            var selectedTime = this.value;
+            document.querySelectorAll('.time-slot-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+                if (btn.dataset.time === selectedTime && !btn.disabled) {
+                    btn.classList.add('active');
+                }
+            });
+        });
+        
+        // Loading state cho form submit
+        const bookingForm3 = document.getElementById('bookingForm3');
+        if (bookingForm3) {
+            bookingForm3.addEventListener('submit', function(e) {
+                var selectedTime = document.getElementById('gioKhamSelect').value;
+                var count = timeSlotAvailability[selectedTime] || 0;
+                
+                // Kiểm tra lại trước khi submit
+                if (count >= 2) {
+                    e.preventDefault();
+                    alert('Khung giờ này đã đầy. Vui lòng chọn khung giờ khác.');
+                    return false;
+                }
+
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    if (btnText) {
+                        btnText.textContent = 'Đang xử lý...';
+                    }
+                }
+            });
+        }
+    </script>
+}
+

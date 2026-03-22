@@ -1,0 +1,79 @@
+@* Partial View cho Table CRUD - Tái sử dụng *@
+@model IEnumerable<dynamic>
+@{
+    var title = ViewData["Title"]?.ToString() ?? "Danh sách";
+    var createAction = ViewData["CreateAction"]?.ToString() ?? "Create";
+    var createText = ViewData["CreateText"]?.ToString() ?? "Thêm mới";
+    var createIcon = ViewData["CreateIcon"]?.ToString() ?? "bi-plus-circle";
+    var emptyMessage = ViewData["EmptyMessage"]?.ToString() ?? "Chưa có dữ liệu.";
+    var showCreateButton = ViewData["ShowCreateButton"] != null ? (bool)ViewData["ShowCreateButton"] : true;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="crud-card">
+                <div class="crud-card-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <h3>
+                            <i class="bi @(ViewData["Icon"]?.ToString() ?? "bi-table") icon"></i>
+                            @title
+                        </h3>
+                        @if (showCreateButton)
+                        {
+                            <a asp-action="@createAction" class="btn btn-light">
+                                <i class="bi @createIcon"></i>
+                                @createText
+                            </a>
+                        }
+                    </div>
+                </div>
+                <div class="crud-card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>@TempData["SuccessMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>@TempData["ErrorMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                @RenderBody()
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h4 class="empty-state-title">Chưa có dữ liệu</h4>
+                            <p class="empty-state-text">@emptyMessage</p>
+                            @if (showCreateButton)
+                            {
+                                <a asp-action="@createAction" class="btn btn-primary">
+                                    <i class="bi @createIcon"></i>
+                                    @createText
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

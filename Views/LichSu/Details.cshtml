@@ -1,0 +1,153 @@
+@model DoAnChuyenNganh.Models.LichSu
+
+@{
+    ViewData["Title"] = "Chi tiết lịch sử khám bệnh";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-file-medical"></i> Chi tiết lịch sử khám bệnh
+                    </h4>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Thông tin khám bệnh</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th style="width: 40%;">Ngày khám:</th>
+                                    <td>@(Model.NgayKham?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Bệnh viện:</th>
+                                    <td>@(Model.TenBenhVien ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Chuyên khoa:</th>
+                                    <td>@(Model.TenChuyenKhoa ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Bác sĩ:</th>
+                                    <td>@(Model.TenBacSi ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Lý do khám:</th>
+                                    <td>@(Model.LyDoKham ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Triệu chứng:</th>
+                                    <td>@(Model.TrieuChung ?? "N/A")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Kết quả khám</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th style="width: 40%;">Chẩn đoán:</th>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(Model.ChuanDoan))
+                                        {
+                                            <span class="badge bg-info">@Model.ChuanDoan</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Chưa có</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Kết quả:</th>
+                                    <td>@(Model.KetQua ?? "N/A")</td>
+                                </tr>
+                                <tr>
+                                    <th>Ghi chú:</th>
+                                    <td>@(Model.GhiChu ?? "N/A")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    @if (Model.KetQuaKham != null && Model.KetQuaKham.ToaThuocs.Any())
+                    {
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">Toa thuốc</h5>
+                                @foreach (var toaThuoc in Model.KetQuaKham.ToaThuocs)
+                                {
+                                    <div class="card mb-3">
+                                        <div class="card-header">
+                                            <strong>@toaThuoc.TenToaThuoc</strong>
+                                            <small class="text-muted ms-2">Ngày kê: @(toaThuoc.NgayInToa?.ToString("dd/MM/yyyy") ?? "N/A")</small>
+                                        </div>
+                                        <div class="card-body">
+                                            @if (toaThuoc.DonThuocs.Any())
+                                            {
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>STT</th>
+                                                                <th>Tên thuốc</th>
+                                                                <th>Số lượng</th>
+                                                                <th>Liều dùng</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @{
+                                                                int stt = 1;
+                                                            }
+                                                            @foreach (var donThuoc in toaThuoc.DonThuocs)
+                                                            {
+                                                                @foreach (var ct in donThuoc.CT_DonThuocs)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@stt</td>
+                                                                        <td>@(ct.Thuoc?.TenThuoc ?? "N/A")</td>
+                                                                        <td>@ct.SoLuong</td>
+                                                                        <td>@(ct.LieuDung ?? "N/A")</td>
+                                                                    </tr>
+                                                                    stt++;
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <p class="text-muted mb-0">Không có thuốc trong toa này</p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+                            </a>
+                            @if (Model.MaKQKham.HasValue)
+                            {
+                                <a asp-controller="Booking" asp-action="ViewExaminationResult" asp-route-id="@Model.MaKQKham" class="btn btn-primary">
+                                    <i class="bi bi-file-earmark-medical"></i> Xem kết quả khám đầy đủ
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

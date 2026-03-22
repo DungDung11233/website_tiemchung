@@ -1,0 +1,93 @@
+@model DoAnChuyenNganh.Models.KhoThuoc
+@{
+    ViewData["Title"] = "Thêm Kho Thuốc Mới";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="crud-card">
+                <div class="crud-card-header">
+                    <h3>
+                        <i class="bi bi-box-seam icon"></i>
+                        Thêm Kho Thuốc Mới
+                    </h3>
+                </div>
+                <div class="crud-card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>@TempData["SuccessMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>@TempData["ErrorMessage"]</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                        </div>
+                    }
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert" style="display: none;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>Vui lòng kiểm tra các lỗi sau:</strong>
+                    </div>
+
+                    <form id="createKhoThuocForm" asp-action="Create" method="post">
+                        <div class="form-group">
+                            <label asp-for="TenKho" class="form-label">
+                                Tên Kho Thuốc <span class="required">*</span>
+                            </label>
+                            <input asp-for="TenKho" class="form-control" placeholder="Ví dụ: Kho thuốc Sản phụ, Kho thuốc Nhi..." required />
+                            <span asp-validation-for="TenKho" class="text-danger"></span>
+                            <div class="form-text">Nhập tên đầy đủ của kho thuốc</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="DiaChi" class="form-label">Địa Chỉ</label>
+                            <input asp-for="DiaChi" class="form-control" placeholder="Nhập địa chỉ kho thuốc" />
+                            <span asp-validation-for="DiaChi" class="text-danger"></span>
+                            <div class="form-text">Địa chỉ của kho thuốc (không bắt buộc)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="DienThoai" class="form-label">Điện Thoại</label>
+                            <input asp-for="DienThoai" class="form-control" placeholder="Nhập số điện thoại liên hệ" />
+                            <span asp-validation-for="DienThoai" class="text-danger"></span>
+                            <div class="form-text">Số điện thoại liên hệ của kho (không bắt buộc)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="MaBV" class="form-label">
+                                Bệnh Viện <span class="required">*</span>
+                            </label>
+                            <select asp-for="MaBV" class="form-select" asp-items="ViewBag.MaBV" required>
+                                <option value="">-- Chọn bệnh viện --</option>
+                            </select>
+                            <span asp-validation-for="MaBV" class="text-danger"></span>
+                            <div class="form-text">Chọn bệnh viện sở hữu kho thuốc này</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="crud-card-footer">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Quay lại
+                    </a>
+                    <button type="submit" form="createKhoThuocForm" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i>
+                        Thêm Kho Thuốc
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

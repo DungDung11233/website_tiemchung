@@ -1,0 +1,312 @@
+@model IEnumerable<DoAnChuyenNganh.Models.DangKyLichKhamBenh>
+@using System.Globalization
+@using System.Linq
+@{
+    ViewData["Title"] = "Lịch khám của tôi";
+    var culture = new CultureInfo("vi-VN");
+    var bookingList = Model?
+        .OrderBy(b => b.NgayKham ?? DateTime.MaxValue)
+        .ThenBy(b => b.GioKham ?? TimeSpan.Zero)
+        .ToList() ?? new List<DoAnChuyenNganh.Models.DangKyLichKhamBenh>();
+
+    Func<DoAnChuyenNganh.Models.DangKyLichKhamBenh, string> resolvePaymentStatus = booking =>
+        booking.PhieuKhamBenhs
+            .SelectMany(pk => pk.ThanhToans)
+            .OrderByDescending(tt => tt.NgayTT)
+            .FirstOrDefault()?.TrangThaiTT?.TenTrangThaiTT ?? "Chưa thanh toán";
+
+    Func<DoAnChuyenNganh.Models.DangKyLichKhamBenh, bool> isCompleted = booking =>
+        booking.PhieuKhamBenhs.FirstOrDefault()?.TrangThai == "Đã hoàn thành";
+
+    var upcomingCount = bookingList.Count(b => !isCompleted(b));
+    var completedCount = bookingList.Count - upcomingCount;
+    var awaitingPaymentCount = bookingList.Count(b => !isCompleted(b) && resolvePaymentStatus(b) == "Chờ thanh toán");
+
+    Func<string, string> statusBadgeClass = status => status switch
+    {
+        "Đã hoàn thành" => "booking-badge--success",
+        "Đã thanh toán" => "booking-badge--info",
+        "Chờ thanh toán" => "booking-badge--warning",
+        _ => "booking-badge--muted"
+    };
+}
+
+<div class="container-xxl my-4">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+            <div>
+                <p class="text-uppercase text-muted small mb-1">Quản lý lịch khám</p>
+                <h2 class="mb-2">@(ViewBag.IsAdmin == true ? "Quản lý lịch đăng ký khám bệnh" : "Lịch khám của tôi")</h2>
+                <p class="text-muted mb-0">@(ViewBag.IsAdmin == true ? "Xem và quản lý tất cả lịch đăng ký khám bệnh trong hệ thống" : "Theo dõi các lịch đã đặt, xem kết quả khám và chủ động quản lý thanh toán.")</p>
+            </div>
+            @if (ViewBag.IsAdmin != true)
+            {
+                <a asp-action="Step1" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="bi bi-plus-circle me-2"></i> Đặt lịch mới
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (ViewBag.IsAdmin == true)
+    {
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Thống kê đăng ký khám bệnh</h5>
+                    <div class="btn-group" role="group">
+                        <a asp-action="MyBookings" asp-route-period="week" 
+                           class="btn @(ViewBag.SelectedPeriod == "week" ? "btn-primary" : "btn-outline-primary")">
+                            <i class="bi bi-calendar-week"></i> Theo tuần
+                        </a>
+                        <a asp-action="MyBookings" asp-route-period="month" 
+                           class="btn @(ViewBag.SelectedPeriod == "month" ? "btn-primary" : "btn-outline-primary")">
+                            <i class="bi bi-calendar-month"></i> Theo tháng
+                        </a>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mini-stat-card">
+                            <p class="text-muted mb-1">Tổng số đăng ký trong tuần</p>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <h3 class="mb-0">@ViewBag.BookingsThisWeek</h3>
+                                <span class="badge rounded-pill bg-info text-white">Tuần này</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mini-stat-card">
+                            <p class="text-muted mb-1">Tổng số đăng ký trong tháng</p>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <h3 class="mb-0">@ViewBag.BookingsThisMonth</h3>
+                                <span class="badge rounded-pill bg-success text-white">Tháng này</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (ViewBag.IsAdmin != true)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="mini-stat-card">
+                    <p class="text-muted mb-1">Lịch sắp tới</p>
+                    <div class="d-flex justify-content-between align-items-end">
+                        <h3 class="mb-0">@upcomingCount</h3>
+                        <span class="badge rounded-pill bg-primary text-white">Đang chờ</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mini-stat-card">
+                    <p class="text-muted mb-1">Đang chờ thanh toán</p>
+                    <div class="d-flex justify-content-between align-items-end">
+                        <h3 class="mb-0">@awaitingPaymentCount</h3>
+                        <span class="badge rounded-pill bg-warning text-dark">Cần xử lý</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mini-stat-card">
+                    <p class="text-muted mb-1">Đã hoàn thành</p>
+                    <div class="d-flex justify-content-between align-items-end">
+                        <h3 class="mb-0">@completedCount</h3>
+                        <span class="badge rounded-pill bg-success text-white">Có kết quả</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (bookingList.Any())
+    {
+        <div class="row g-4">
+            @foreach (var booking in bookingList)
+            {
+                var phieuKhamBenh = booking.PhieuKhamBenhs.FirstOrDefault();
+                var paymentStatus = resolvePaymentStatus(booking);
+                var completed = isCompleted(booking);
+                var displayStatus = completed ? "Đã hoàn thành" : paymentStatus;
+                var ketQuaKham = booking.PhieuKhamBenhs
+                    .SelectMany(pk => pk.KetQuaKhams)
+                    .FirstOrDefault();
+                var canCancel = !completed && (paymentStatus == "Chờ thanh toán" || paymentStatus == "Đã thanh toán");
+                <div class="col-12 col-lg-6">
+                    <div class="booking-card h-100">
+                        <div class="booking-card__header">
+                            <div>
+                                <span class="text-muted small text-uppercase">Mã đặt lịch</span>
+                                <div class="fw-semibold fs-5">#@booking.BookingCode</div>
+                            </div>
+                            <span class="badge rounded-pill booking-badge @statusBadgeClass(displayStatus)">
+                                <i class="bi bi-@(completed ? "check-circle" : "clock") me-1"></i> @displayStatus
+                            </span>
+                        </div>
+                        <div class="booking-card__body">
+                            <div class="booking-meta">
+                                <div>
+                                    <span class="text-muted small">Bệnh nhân</span>
+                                    <p class="mb-0 fw-semibold">@booking.HoSoSucKhoe?.HoTen</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="text-muted small">Số thứ tự</span>
+                                    <p class="mb-0 fw-semibold">@((phieuKhamBenh?.SoThuTuKham)?.ToString() ?? "")</p>
+                                </div>
+                            </div>
+                            <ul class="booking-details list-unstyled mb-0">
+                                <li>
+                                    <i class="bi bi-hospital me-2 text-primary"></i>
+                                    @(booking.ChuyenKhoa?.TenCK ?? "Chuyên khoa đang cập nhật")
+                                </li>
+                                <li>
+                                    <i class="bi bi-person-badge me-2 text-primary"></i>
+                                    @(booking.BacSi?.TenBS ?? "Hệ thống tự phân công")
+                                </li>
+                                <li>
+                                    <i class="bi bi-geo-alt me-2 text-primary"></i>
+                                    @(booking.BenhVien?.TenBV ?? "Bệnh viện đang cập nhật")
+                                </li>
+                                <li>
+                                    <i class="bi bi-calendar-event me-2 text-primary"></i>
+                                    @(booking.NgayKham?.ToString("dddd, dd/MM/yyyy", culture) ?? "Chưa chọn ngày")
+                                    · @(booking.GioKham?.ToString(@"hh\:mm") ?? "--:--")
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="booking-card__footer">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Success" asp-route-id="@booking.MaLichKB" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i> Chi tiết
+                                </a>
+                                @if (completed && ketQuaKham != null)
+                                {
+                                    <a asp-action="ViewExaminationResult" asp-route-id="@booking.MaLichKB" class="btn btn-success btn-sm">
+                                        <i class="bi bi-clipboard-check me-1"></i> Kết quả
+                                    </a>
+                                }
+                                @if (canCancel)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@booking.MaLichKB"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch khám này?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-x-circle me-1"></i> Hủy lịch
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar-x display-4 text-muted d-block mb-3"></i>
+                <h5 class="mb-2">Bạn chưa có lịch khám nào</h5>
+                <p class="text-muted mb-4">Nhấn vào nút bên dưới để đặt lịch khám đầu tiên.</p>
+                <a asp-action="Step1" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i> Đặt lịch ngay
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .mini-stat-card {
+        border-radius: 1rem;
+        border: 1px solid #e9ecef;
+        background: #fff;
+        padding: 1.25rem;
+        box-shadow: 0 0.15rem 0.75rem rgba(15, 34, 58, .08);
+    }
+
+    .booking-card {
+        border-radius: 1.25rem;
+        border: 1px solid #edf0f5;
+        background: #fff;
+        padding: 1.5rem;
+        box-shadow: 0 0.35rem 1.2rem rgba(15, 34, 58, .08);
+        transition: transform .2s ease, box-shadow .2s ease;
+        height: 100%;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0.75rem 1.5rem rgba(15, 34, 58, .12);
+    }
+
+    .booking-card__header,
+    .booking-card__footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .booking-card__body {
+        margin: 1.25rem 0;
+    }
+
+    .booking-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 1rem;
+    }
+
+    .booking-details li {
+        display: flex;
+        align-items: center;
+        padding: 0.35rem 0;
+        font-size: 0.95rem;
+        color: #495057;
+    }
+
+    .booking-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.85rem;
+    }
+
+    .booking-badge--success {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+    }
+
+    .booking-badge--info {
+        background: rgba(13, 110, 253, 0.12);
+        color: #0d6efd;
+    }
+
+    .booking-badge--warning {
+        background: rgba(255, 193, 7, 0.2);
+        color: #b88600;
+    }
+
+    .booking-badge--muted {
+        background: rgba(108, 117, 125, 0.15);
+        color: #6c757d;
+    }
+
+    @@media (max-width: 576px) {
+        .booking-card,
+        .mini-stat-card {
+            padding: 1rem;
+        }
+
+        .booking-card__header,
+        .booking-card__footer,
+        .booking-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>

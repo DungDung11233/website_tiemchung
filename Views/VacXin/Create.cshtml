@@ -1,0 +1,69 @@
+@model DoAnChuyenNganh.Models.VacXin
+@{
+    ViewData["Title"] = "Thêm Vắc Xin Mới";
+    ViewData["Icon"] = "bi-shield-plus";
+    ViewData["SubmitText"] = "Lưu Vắc Xin";
+    ViewData["FormId"] = "createVacXinForm";
+    ViewData["CancelAction"] = "Index";
+    var khoVacXinId = ViewBag.KhoVacXinId as int?;
+}
+
+@await Html.PartialAsync("_CrudForm")
+
+<form id="createVacXinForm" asp-action="Create" method="post" class="mt-4">
+    @if (khoVacXinId.HasValue)
+    {
+        <input type="hidden" name="returnToKho" value="@khoVacXinId" />
+    }
+
+    <div class="form-group">
+        <label asp-for="TenVX" class="form-label">
+            Tên Vắc Xin <span class="required">*</span>
+        </label>
+        <input asp-for="TenVX" class="form-control" placeholder="Ví dụ: Vắc xin COVID-19, Vắc xin cúm mùa..." required />
+        <span asp-validation-for="TenVX" class="text-danger"></span>
+        <div class="form-text">Nhập tên đầy đủ của vắc xin</div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="SoLuong" class="form-label">
+            Số Lượng <span class="required">*</span>
+        </label>
+        <input asp-for="SoLuong" type="number" min="0" class="form-control" placeholder="Nhập số lượng vắc xin" required />
+        <span asp-validation-for="SoLuong" class="text-danger"></span>
+        <div class="form-text">Số lượng vắc xin hiện có trong kho</div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MaLoaiVX" class="form-label">
+            Loại Vắc Xin <span class="required">*</span>
+        </label>
+        <select asp-for="MaLoaiVX" class="form-select" asp-items="ViewBag.LoaiVacXins" required>
+            <option value="">-- Chọn loại vắc xin --</option>
+        </select>
+        <span asp-validation-for="MaLoaiVX" class="text-danger"></span>
+        <div class="form-text">Chọn loại vắc xin phù hợp</div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MaKhoVX" class="form-label">
+            Kho Vắc Xin <span class="required">*</span>
+        </label>
+        <select asp-for="MaKhoVX" class="form-select" asp-items="ViewBag.KhoVacXins" required>
+            <option value="">-- Chọn kho vắc xin --</option>
+        </select>
+        <span asp-validation-for="MaKhoVX" class="text-danger"></span>
+        <div class="form-text">Chọn kho vắc xin để lưu trữ</div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ThanhPhan" class="form-label">Thành Phần</label>
+        <textarea asp-for="ThanhPhan" class="form-control" rows="4" placeholder="Nhập thành phần của vắc xin (không bắt buộc)"></textarea>
+        <span asp-validation-for="ThanhPhan" class="text-danger"></span>
+        <div class="form-text">Mô tả các thành phần chính của vắc xin</div>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

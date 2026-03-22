@@ -1,0 +1,63 @@
+@model DoAnChuyenNganh.Models.ThongBao
+
+@{
+    ViewData["Title"] = "Chi tiết thông báo";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-bell-fill me-2"></i>Chi tiết thông báo
+                        </h5>
+                        <a asp-action="Index" class="btn btn-sm btn-light">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            @if (!Model.DaDoc)
+                            {
+                                <span class="badge bg-primary me-2">Mới</span>
+                            }
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> @(Model.NgayGui?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+                            </small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.TieuDe))
+                        {
+                            <h6 class="text-primary mb-3">@Model.TieuDe</h6>
+                        }
+                        <div class="alert alert-info mb-0" style="max-width: 100%; word-wrap: break-word; overflow-wrap: break-word; padding: 15px;">
+                            <p class="mb-0" style="white-space: pre-line; font-size: 0.95rem;">@Model.NoiDung</p>
+                        </div>
+                    </div>
+
+                    @if (Model.MaKQKham.HasValue)
+                    {
+                        <div class="mt-3">
+                            <a asp-controller="Booking" asp-action="ViewExaminationResult" asp-route-id="@Model.MaKQKham" class="btn btn-primary">
+                                <i class="bi bi-eye me-2"></i>Xem kết quả khám
+                            </a>
+                        </div>
+                    }
+
+                    @if (Model.MaKQ.HasValue && Model.KetQuaTiem?.PhieuTiem?.KhamLamSang?.DangKyLichTiem != null)
+                    {
+                        <div class="mt-3">
+                            <a asp-controller="Vaccination" asp-action="Details" asp-route-id="@Model.KetQuaTiem.PhieuTiem.KhamLamSang.DangKyLichTiem.MaLichTiem" class="btn btn-primary">
+                                <i class="bi bi-shield-check me-2"></i>Xem kết quả tiêm chủng
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

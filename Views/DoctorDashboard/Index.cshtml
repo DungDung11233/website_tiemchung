@@ -1,0 +1,167 @@
+@model DoAnChuyenNganh.Models.ViewModels.DoctorScheduleViewModel
+@{
+    ViewData["Title"] = "Dashboard Bác Sĩ";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-calendar-check"></i> Lịch làm việc hôm nay</h2>
+            <p class="text-muted">Bác sĩ: <strong>@Model.BacSiTen</strong> - Ngày: <strong>@Model.SelectedDate.ToString("dd/MM/yyyy")</strong></p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5><i class="bi bi-people"></i> Tổng số lượt khám</h5>
+                    <h3>@Model.BookedSlots / @Model.TotalSlots</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5><i class="bi bi-check-circle"></i> Đã đặt lịch</h5>
+                    <h3>@Model.BookedSlots</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5><i class="bi bi-clock"></i> Còn trống</h5>
+                    <h3>@(Model.TotalSlots - Model.BookedSlots)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-list-ul"></i> Danh sách bệnh nhân đã đặt khám</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Appointments != null && Model.Appointments.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Số thứ tự</th>
+                                        <th>Mã đặt lịch</th>
+                                        <th>Họ tên bệnh nhân</th>
+                                        <th>Năm sinh</th>
+                                        <th>Mã hồ sơ</th>
+                                        <th>Giờ khám</th>
+                                        <th>Trạng thái</th>
+                                        <th>Lý do khám</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in Model.Appointments.OrderBy(a => a.GioKham))
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-secondary">@appointment.SoThuTu</span></td>
+                                            <td><span class="badge bg-info">@appointment.BookingCode</span></td>
+                                            <td>@appointment.HoTenBenhNhan</td>
+                                            <td>@(appointment.NgaySinh?.Year ?? 0)</td>
+                                            <td>@appointment.MaHS</td>
+                                            <td>@appointment.GioKham?.ToString(@"hh\:mm")</td>
+                                            <td>
+                                                @if (appointment.TrangThai == "Đã hoàn thành")
+                                                {
+                                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Đã hoàn thành</span>
+                                                }
+                                                else if (appointment.TrangThai == "Đã thanh toán")
+                                                {
+                                                    <span class="badge bg-info">@appointment.TrangThai</span>
+                                                }
+                                                else if (appointment.TrangThai == "Chờ thanh toán")
+                                                {
+                                                    <span class="badge bg-warning">@appointment.TrangThai</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@appointment.TrangThai</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(appointment.LyDoKham))
+                                                {
+                                                    <small>@(appointment.LyDoKham.Length > 30 ? appointment.LyDoKham.Substring(0, 30) + "..." : appointment.LyDoKham)</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="PatientDetail" asp-route-id="@appointment.MaLichKB" 
+                                                   class="btn btn-sm btn-primary" title="Xem chi tiết">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle"></i> Không có lịch khám nào trong ngày hôm nay.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-calendar-range"></i> Các ca làm việc trong ngày</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <h5 class="text-primary"><i class="bi bi-sun"></i> Ca sáng</h5>
+                                    <p class="mb-0">7:00 - 11:30</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <h5 class="text-warning"><i class="bi bi-moon"></i> Ca chiều</h5>
+                                    <p class="mb-0">13:00 - 16:30</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a asp-action="DailySchedule" class="btn btn-primary">
+                <i class="bi bi-calendar3"></i> Xem lịch theo ngày
+            </a>
+            <a asp-action="Calendar" class="btn btn-info">
+                <i class="bi bi-calendar-month"></i> Xem lịch theo tháng
+            </a>
+        </div>
+    </div>
+</div>
+

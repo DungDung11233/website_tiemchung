@@ -1,0 +1,59 @@
+@model IEnumerable<DoAnChuyenNganh.Models.ThongBao>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-4">
+        <i class="bi bi-bell-slash" style="font-size: 32px; color: #ccc;"></i>
+        <p class="text-muted mt-2 mb-0" style="font-size: 0.875rem;">Bạn chưa có thông báo nào</p>
+    </div>
+}
+else
+{
+    <div class="list-group list-group-flush">
+        @foreach (var thongBao in Model)
+        {
+            <a asp-action="Details" asp-route-id="@thongBao.MaTB" 
+               class="list-group-item list-group-item-action @(thongBao.DaDoc ? "" : "list-group-item-primary") notification-item p-2 mb-1 rounded" 
+               data-id="@thongBao.MaTB" 
+               style="text-decoration: none; @(thongBao.DaDoc ? "" : "border-left: 3px solid #0d6efd;")">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1" style="max-width: 85%;">
+                        <div class="d-flex align-items-center mb-1">
+                            @if (!thongBao.DaDoc)
+                            {
+                                <span class="badge bg-primary me-1" style="font-size: 0.65rem; padding: 0.15rem 0.4rem;">Mới</span>
+                            }
+                            <small class="text-muted" style="font-size: 0.7rem;">
+                                <i class="bi bi-clock"></i> @(thongBao.NgayGui?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+                            </small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(thongBao.TieuDe))
+                        {
+                            <h6 class="mb-1 text-dark" style="font-size: 0.875rem; font-weight: 600;">@thongBao.TieuDe</h6>
+                        }
+                        <p class="mb-0 text-muted" style="word-wrap: break-word; overflow-wrap: break-word; max-height: 50px; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; line-height: 1.3;">
+                            @{
+                                var noiDung = thongBao.NoiDung ?? "";
+                                if (noiDung.Length > 100)
+                                {
+                                    noiDung = noiDung.Substring(0, 100) + "...";
+                                }
+                            }
+                            @noiDung
+                        </p>
+                    </div>
+                    <div class="ms-1 d-flex flex-column align-items-end">
+                        @if (!thongBao.DaDoc)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary mark-read-btn mb-1" data-id="@thongBao.MaTB" onclick="event.preventDefault(); event.stopPropagation(); markAsRead(@thongBao.MaTB);" style="font-size: 0.7rem; padding: 0.15rem 0.3rem;">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        }
+                        <i class="bi bi-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+}
+

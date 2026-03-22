@@ -1,0 +1,178 @@
+@{
+    ViewData["Title"] = "Thanh toán toa thuốc";
+    var toaThuoc = ViewBag.ToaThuoc as DoAnChuyenNganh.Models.ToaThuoc;
+    var tongTien = ViewBag.TongTien as decimal? ?? 0;
+    var phuongThucThanhToans = ViewBag.PhuongThucThanhToans as IEnumerable<DoAnChuyenNganh.Models.PhuongThucThanhToan>;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-success text-white py-3">
+                    <h3 class="mb-0">
+                        <i class="bi bi-credit-card-fill me-2"></i> 
+                        Thanh toán toa thuốc
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (toaThuoc != null)
+                    {
+                        <div class="mb-4">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-prescription2 me-2"></i> 
+                                        Toa thuốc: <strong>@toaThuoc.TenToaThuoc</strong>
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-0">
+                                        <i class="bi bi-calendar3 me-2"></i>
+                                        <strong>Ngày kê toa:</strong> @toaThuoc.NgayInToa?.ToString("dd/MM/yyyy")
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th>Tên thuốc</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var donThuoc in toaThuoc.DonThuocs)
+                                    {
+                                        @foreach (var ct in donThuoc.CT_DonThuocs)
+                                        {
+                                            var thanhTien = (ct.Thuoc?.Gia ?? 0) * (ct.SoLuong ?? 0);
+                                            <tr>
+                                                <td><strong class="text-primary">@ct.Thuoc?.TenThuoc</strong></td>
+                                                <td class="text-center">@ct.SoLuong @ct.Thuoc?.DonVi</td>
+                                                <td class="text-end">@((ct.Thuoc?.Gia ?? 0).ToString("N0")) đ</td>
+                                                <td class="text-end"><strong class="text-success">@thanhTien.ToString("N0") đ</strong></td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                                <tfoot class="table-info">
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong class="fs-5">Tổng tiền:</strong></td>
+                                        <td class="text-end"><strong class="text-danger fs-3">@tongTien.ToString("N0") đ</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <form asp-action="PayPrescription" method="post" asp-route-id="@toaThuoc.MaToaThuoc">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@toaThuoc.MaToaThuoc" />
+
+                            <div class="mb-4">
+                                <label class="form-label fs-5"><strong>Phương thức thanh toán <span class="text-danger">*</span></strong></label>
+                                <div class="row g-3">
+                                    @if (phuongThucThanhToans != null)
+                                    {
+                                        @foreach (var pttt in phuongThucThanhToans)
+                                        {
+                                            <div class="col-md-6">
+                                                <div class="card payment-method-card h-100" style="cursor: pointer; transition: all 0.3s;" onclick="selectPaymentMethod(@pttt.MaPTTT)">
+                                                    <div class="card-body p-3">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" name="maPTTT" id="pttt_@pttt.MaPTTT" value="@pttt.MaPTTT" required>
+                                                            <label class="form-check-label w-100" for="pttt_@pttt.MaPTTT" style="cursor: pointer;">
+                                                                <div class="d-flex align-items-center">
+                                                                    @if (pttt.MaPTTT == 1)
+                                                                    {
+                                                                        <i class="bi bi-wallet2 text-primary fs-4 me-3"></i>
+                                                                    }
+                                                                    else if (pttt.MaPTTT == 2)
+                                                                    {
+                                                                        <i class="bi bi-truck text-success fs-4 me-3"></i>
+                                                                    }
+                                                                    <div>
+                                                                        <strong class="fs-5">@pttt.TenPTTT</strong>
+                                                                        @if (pttt.MaPTTT == 1)
+                                                                        {
+                                                                            <br /><small class="text-muted">Thanh toán ngay qua MoMo</small>
+                                                                        }
+                                                                        else if (pttt.MaPTTT == 2)
+                                                                        {
+                                                                            <br /><small class="text-muted">Thanh toán khi nhận thuốc (COD)</small>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info border-start border-4 border-info">
+                                <h6 class="alert-heading">
+                                    <i class="bi bi-info-circle-fill me-2"></i>
+                                    <strong>Lưu ý quan trọng:</strong>
+                                </h6>
+                                <ul class="mb-0">
+                                    <li>Nếu chọn <strong>MoMo</strong>, bạn sẽ được chuyển đến trang thanh toán MoMo và số lượng thuốc sẽ được trừ ngay sau khi thanh toán thành công.</li>
+                                    <li>Nếu chọn <strong>COD</strong>, bạn sẽ thanh toán khi nhận thuốc tại bệnh viện. Số lượng thuốc sẽ được trừ khi bạn thanh toán tại bệnh viện.</li>
+                                </ul>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a asp-action="ViewExaminationResult" asp-route-id="@toaThuoc.KetQuaKham?.PhieuKhamBenh?.DangKyLichKhamBenh?.MaLichKB" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-arrow-left me-2"></i> Quay lại
+                                </a>
+                                <button type="submit" class="btn btn-success btn-lg px-5">
+                                    <i class="bi bi-check-circle-fill me-2"></i> Xác nhận thanh toán
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-method-card {
+        transition: all 0.3s;
+        border: 2px solid #dee2e6;
+    }
+    .payment-method-card:hover {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        transform: translateY(-2px);
+    }
+    .payment-method-card input[type="radio"]:checked ~ label {
+        color: #0d6efd;
+    }
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    }
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    }
+</style>
+
+<script>
+    function selectPaymentMethod(maPTTT) {
+        document.getElementById('pttt_' + maPTTT).checked = true;
+        // Update card styling
+        document.querySelectorAll('.payment-method-card').forEach(card => {
+            card.style.borderColor = '#dee2e6';
+        });
+        event.currentTarget.style.borderColor = '#0d6efd';
+    }
+</script>
+

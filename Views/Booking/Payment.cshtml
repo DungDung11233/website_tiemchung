@@ -1,0 +1,187 @@
+@model DoAnChuyenNganh.Models.ViewModels.PaymentViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0"><i class="bi bi-credit-card"></i> Thanh toán</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5 class="mb-3"><i class="bi bi-info-circle"></i> Thông tin đăng ký khám (Từ Step 1, 2, 3)</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-ticket-perforated"></i> Mã đặt lịch:</strong> 
+                                <span class="badge bg-primary">@Model.BookingCode</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-person"></i> Bệnh nhân:</strong> @Model.HoTenBenhNhan
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-building"></i> Bệnh viện:</strong> @Model.BenhVienTen
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-hospital"></i> Chuyên khoa:</strong> @Model.ChuyenKhoaTen
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-person-badge"></i> Bác sĩ:</strong> @Model.BacSiTen
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-calendar3"></i> Ngày khám:</strong> @Model.NgayKham?.ToString("dd/MM/yyyy")
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <strong><i class="bi bi-clock"></i> Ca khám:</strong> @Model.CaKham - @Model.GioKham?.ToString(@"hh\:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Payment" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="MaLichKB" />
+                        <input type="hidden" asp-for="BookingCode" />
+                        <input type="hidden" asp-for="SoTien" />
+
+                        <div class="mb-4">
+                            <h5 class="mb-3">Tổng tiền thanh toán</h5>
+                            <div class="alert alert-primary">
+                                <h3 class="mb-0 text-center">
+                                    <span class="text-danger">@Model.SoTien.ToString("N0") VNĐ</span>
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="SelectedPhuongThucTTId" class="form-label fw-bold">Phương thức thanh toán <span class="text-danger">*</span></label>
+                            
+                            @if (Model.PhuongThucThanhToans != null && Model.PhuongThucThanhToans.Any())
+                            {
+                                <div class="row g-3">
+                                    @foreach (var pttt in Model.PhuongThucThanhToans)
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="card payment-method-card h-100" style="cursor: pointer; border: 2px solid #dee2e6; transition: all 0.3s;">
+                                                <div class="card-body">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input payment-method-radio" type="radio" 
+                                                               name="SelectedPhuongThucTTId" id="pttt_@pttt.MaPTTT" 
+                                                               value="@pttt.MaPTTT" required
+                                                               style="width: 20px; height: 20px; margin-top: 0.25rem;">
+                                                        <label class="form-check-label w-100" for="pttt_@pttt.MaPTTT" style="cursor: pointer;">
+                                                            <div class="d-flex align-items-center">
+                                                                @if (pttt.TenPTTT == "MoMo")
+                                                                {
+                                                                    <i class="bi bi-wallet2 text-primary me-3" style="font-size: 2rem;"></i>
+                                                                    <div>
+                                                                        <strong class="fs-5">MoMo</strong>
+                                                                        <p class="text-muted mb-0 small">Thanh toán qua ví điện tử MoMo</p>
+                                                                    </div>
+                                                                }
+                                                                else if (pttt.TenPTTT == "COD")
+                                                                {
+                                                                    <i class="bi bi-cash-coin text-success me-3" style="font-size: 2rem;"></i>
+                                                                    <div>
+                                                                        <strong class="fs-5">COD</strong>
+                                                                        <p class="text-muted mb-0 small">Thanh toán khi nhận dịch vụ (Cash on Delivery)</p>
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="bi bi-credit-card text-info me-3" style="font-size: 2rem;"></i>
+                                                                    <div>
+                                                                        <strong class="fs-5">@pttt.TenPTTT</strong>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> Chưa có phương thức thanh toán nào. Vui lòng liên hệ quản trị viên.
+                                </div>
+                            }
+                            
+                            <span asp-validation-for="SelectedPhuongThucTTId" class="text-danger d-block mt-2"></span>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            <strong>Lưu ý:</strong> Sau khi thanh toán thành công, bạn sẽ nhận được mã đặt lịch và thông tin chi tiết qua email/SMS.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Hủy
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Xác nhận thanh toán
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Làm cho card có thể click để chọn radio
+        document.querySelectorAll('.payment-method-card').forEach(function(card) {
+            card.addEventListener('click', function(e) {
+                // Không trigger nếu click vào radio button hoặc label
+                if (e.target.type !== 'radio' && e.target.tagName !== 'LABEL' && !e.target.closest('label')) {
+                    var radio = this.querySelector('.payment-method-radio');
+                    if (radio) {
+                        radio.checked = true;
+                        updatePaymentMethodSelection();
+                    }
+                }
+            });
+        });
+
+        // Cập nhật style khi chọn radio
+        document.querySelectorAll('.payment-method-radio').forEach(function(radio) {
+            radio.addEventListener('change', updatePaymentMethodSelection);
+        });
+
+        function updatePaymentMethodSelection() {
+            document.querySelectorAll('.payment-method-card').forEach(function(card) {
+                var radio = card.querySelector('.payment-method-radio');
+                if (radio && radio.checked) {
+                    card.style.borderColor = '#198754';
+                    card.style.backgroundColor = '#f0fff4';
+                    card.style.boxShadow = '0 0 0 0.2rem rgba(25, 135, 84, 0.25)';
+                } else {
+                    card.style.borderColor = '#dee2e6';
+                    card.style.backgroundColor = '#fff';
+                    card.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        // Khởi tạo khi trang load
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePaymentMethodSelection();
+        });
+    </script>
+    <style>
+        .payment-method-card:hover {
+            border-color: #198754 !important;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+        }
+    </style>
+}
+

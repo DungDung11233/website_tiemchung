@@ -1,0 +1,66 @@
+@model DoAnChuyenNganh.Models.ViewModels.HoSoSucKhoeViewModel
+@{
+    ViewData["Title"] = "Xóa Hồ Sơ Sức Khỏe";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0">Xóa Hồ Sơ Sức Khỏe</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa hồ sơ sức khỏe này không? Hành động này không thể hoàn tác.
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Mã hồ sơ:</dt>
+                    <dd class="col-sm-8">@Model.MaHS</dd>
+
+                    <dt class="col-sm-4">Họ tên:</dt>
+                    <dd class="col-sm-8">@(Model.HoTen ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Ngày sinh:</dt>
+                    <dd class="col-sm-8">@(Model.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Giới tính:</dt>
+                    <dd class="col-sm-8">@(Model.GioiTinh ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Mối quan hệ:</dt>
+                    <dd class="col-sm-8">@(Model.MoiQuanHe ?? "Bản thân")</dd>
+
+                    <dt class="col-sm-4">Số CCCD:</dt>
+                    <dd class="col-sm-8">@(Model.SoCCCD ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Chiều cao:</dt>
+                    <dd class="col-sm-8">@(Model.ChieuCao?.ToString("F2") ?? "N/A") cm</dd>
+
+                    <dt class="col-sm-4">Cân nặng:</dt>
+                    <dd class="col-sm-8">@(Model.CanNang?.ToString("F2") ?? "N/A") kg</dd>
+
+                    <dt class="col-sm-4">Nhóm máu:</dt>
+                    <dd class="col-sm-8">@(Model.NhomMau ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Bệnh nền:</dt>
+                    <dd class="col-sm-8">@(Model.BenhNen ?? "Không có")</dd>
+
+                    <dt class="col-sm-4">Dị ứng:</dt>
+                    <dd class="col-sm-8">@(Model.DiUng ?? "Không có")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="MaHS" />
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

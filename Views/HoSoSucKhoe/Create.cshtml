@@ -1,0 +1,137 @@
+@model DoAnChuyenNganh.Models.ViewModels.HoSoSucKhoeViewModel
+@{
+    ViewData["Title"] = "Thêm Hồ Sơ Sức Khỏe";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">Thêm Hồ Sơ Sức Khỏe</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <h5 class="mb-3">Thông tin cá nhân</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HoTen" class="form-label"></label>
+                            <input asp-for="HoTen" class="form-control" />
+                            <span asp-validation-for="HoTen" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="NgaySinh" class="form-label"></label>
+                            <input asp-for="NgaySinh" class="form-control" type="date" />
+                            <span asp-validation-for="NgaySinh" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="GioiTinh" class="form-label"></label>
+                            <select asp-for="GioiTinh" class="form-select">
+                                <option value="">-- Chọn --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <span asp-validation-for="GioiTinh" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SDT" class="form-label"></label>
+                            <input asp-for="SDT" class="form-control" />
+                            <span asp-validation-for="SDT" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SoCCCD" class="form-label"></label>
+                            <input asp-for="SoCCCD" class="form-control" maxlength="20" />
+                            <span asp-validation-for="SoCCCD" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MoiQuanHe" class="form-label"></label>
+                            <select asp-for="MoiQuanHe" class="form-select">
+                                <option value="">-- Chọn --</option>
+                                <option value="Bản thân">Bản thân</option>
+                                <option value="Cha">Cha</option>
+                                <option value="Mẹ">Mẹ</option>
+                                <option value="Anh">Anh</option>
+                                <option value="Chị">Chị</option>
+                                <option value="Em">Em</option>
+                            </select>
+                            <span asp-validation-for="MoiQuanHe" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DiaChi" class="form-label"></label>
+                        <input asp-for="DiaChi" class="form-control" maxlength="500" />
+                        <span asp-validation-for="DiaChi" class="text-danger"></span>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h5 class="mb-3">Thông tin y tế</h5>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ChieuCao" class="form-label"></label>
+                            <input asp-for="ChieuCao" class="form-control" type="number" step="0.01" min="0" max="300" />
+                            <span asp-validation-for="ChieuCao" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="CanNang" class="form-label"></label>
+                            <input asp-for="CanNang" class="form-control" type="number" step="0.01" min="0" max="500" />
+                            <span asp-validation-for="CanNang" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="NhomMau" class="form-label"></label>
+                            <select asp-for="NhomMau" class="form-select">
+                                <option value="">-- Chọn --</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                                <option value="O">O</option>
+                            </select>
+                            <span asp-validation-for="NhomMau" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BenhNen" class="form-label"></label>
+                        <textarea asp-for="BenhNen" class="form-control" rows="3" maxlength="1000"></textarea>
+                        <span asp-validation-for="BenhNen" class="text-danger"></span>
+                        <small class="form-text text-muted">Nhập các bệnh nền (nếu có), mỗi bệnh cách nhau bởi dấu phẩy</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DiUng" class="form-label"></label>
+                        <textarea asp-for="DiUng" class="form-control" rows="3" maxlength="500"></textarea>
+                        <span asp-validation-for="DiUng" class="text-danger"></span>
+                        <small class="form-text text-muted">Nhập các dị ứng (nếu có), mỗi dị ứng cách nhau bởi dấu phẩy</small>
+                    </div>
+
+                    <input type="hidden" asp-for="MaND" />
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
